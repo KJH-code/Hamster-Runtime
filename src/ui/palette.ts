@@ -9,7 +9,7 @@ import { MINOS, PIECE_ORDER } from '../data/minos';
 import { drawWoodCell, THEME, tubeCell } from './art';
 import { el } from './runner';
 
-const KEY_OF: Record<PartType, string> = { sensor: 'S', gear: 'G', motor: 'M', switch: 'W', plug: 'P' };
+const KEY_OF: Record<PartType, string> = { sensor: 'S', gear: 'G', motor: 'M', switch: 'W', plug: 'P', tramp: '', cannon: '', warp: '', sorter: '' };
 const MINI = 9;
 
 /** 미노 하나를 작게 (중력 모드 처음 자세) */
