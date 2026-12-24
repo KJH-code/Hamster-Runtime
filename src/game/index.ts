@@ -188,6 +188,7 @@ class Game implements GameHandle, PointerHost {
     this.cv.height = Math.round(h * dpr);
     this.cv.style.width = `${w}px`;
     this.cv.style.height = `${h}px`;
+    this.scene.top = this.lay.mode === 'tall' ? this.lay.info.h : 0;
     this.scene.post = this.lay.post;
     this.scene.bar = this.lay.bar;
     this.scene.place(this.lay.x, this.lay.y, this.lay.cell, dpr);
@@ -684,7 +685,7 @@ class Game implements GameHandle, PointerHost {
     this.openPop(demoPopup(key, this.pieces, this.host.look, this.settings.calm));
   }
   private openHelp(): void {
-    this.openPop(helpPopup(topicsOf(this.level), (k) => this.openDemo(k), () => this.closePop()));
+    this.openPop(helpPopup(topicsOf(this.level), (k) => this.openDemo(k), () => this.closePop(), this.input === 'pointer' && matchMedia('(hover: none)').matches));
   }
 
   // ================= 포인터 =================

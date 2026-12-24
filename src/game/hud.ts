@@ -129,7 +129,10 @@ export class Hud {
       const t = el('div', 'g-tile', cv, key, left);
       t.dataset.tray = String(i);
       t.dataset.id = item.id;
-      if (host.wallet) t.append(el('span', 'g-price', String(host.wallet.prices(item.id))));
+      if (host.wallet) {
+        t.classList.add('priced');
+        t.append(el('span', 'g-price', String(host.wallet.prices(item.id))));
+      }
       group!.append(t);
       this.tiles.push({ item, el: t, cv, key, left, size: 80, drawn: '' });
     });
@@ -166,14 +169,24 @@ export class Hud {
       const h = l.tray.h - 62;
       const w = l.tray.w - 18;
       const one = Math.min(h, (w - (nM + nP) * 4 - (nP ? 30 : 0)) / (nM * 1.12 + nP * 0.8));
-      const twoM = nM && nP ? Math.min(h * 0.54, (w - nM * 4) / nM / 1.12) : 0;
-      const two = twoM > one;
-      const sM = Math.max(54, two ? twoM : one);
-      const sP = two ? Math.max(44, Math.min(h * 0.44, (w - nP * 4) / nP)) : sM * 0.8;
+      const both = nM > 0 && nP > 0;
+      let sM = both ? Math.min(h * 0.54, (w - nM * 4) / nM / 1.12) : 0;
+      let sP = both ? Math.min(h * 0.42, (w - nP * 4) / nP) : 0;
+      let two = sM > one && sM >= 44 && sP >= 36;
+      if (!two && one < 50 && both && h >= 104) {
+        two = true;
+        sM = h * 0.54;
+        sP = h * 0.42;
+      }
+      if (!two) {
+        sM = Math.max(Math.min(h, 72), one);
+        sP = sM * 0.8;
+      }
       this.scroll.classList.toggle('two', two);
       for (const t of this.tiles) t.item.type === 'mino' ? this.sizeTile(t, sM * 1.12, sM) : this.sizeTile(t, sP, two ? sP : sM);
     }
     this.scroll.classList.toggle('over-x', this.overflow() === 'x');
+    this.tray.classList.toggle('more', this.overflow() === 'x');
     this.scroll.classList.toggle('over-y', this.overflow() === 'y');
     this.queueCv.forEach(({ cv }, k) => {
       const q = this.level.queue[k]!;

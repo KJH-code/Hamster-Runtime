@@ -133,15 +133,17 @@ export class Pieces {
   }
   /** 가운데가 (cx, cy) 인 블록 */
   draw(ctx: Ctx, defId: string, r: number, cx: number, cy: number, c: number, dpr: number, t: Turn & { shadow?: number } = {}): void {
-    const px = Math.round(c * dpr * 4) / 4;
+    // 칸과 여백이 정수 px 여야 튜브 칸 사이에 실금이 없다
+    const px = Math.max(1, Math.round(c * dpr));
+    const pad = Math.ceil(PAD * px) / px;
     const key = `${defId},${r},${px}`;
     const b = bounds(poseCells(defId, r));
     let cv = this.cache.get(key);
     if (!cv) {
       if (this.cache.size > 160) this.cache.clear();
-      const n = newCanvas((b.w + PAD * 2) * px, (b.h + PAD * 2) * px);
+      const n = newCanvas((b.w + pad * 2) * px, (b.h + pad * 2) * px);
       cv = n.cv;
-      this.paint(n.ctx, defId, r, (PAD - b.x) * px, (PAD - b.y) * px, px);
+      this.paint(n.ctx, defId, r, (pad - b.x) * px, (pad - b.y) * px, px);
       this.cache.set(key, cv);
     }
     ctx.save();
@@ -158,7 +160,7 @@ export class Pieces {
     if (t.rot) ctx.rotate(t.rot);
     ctx.scale(t.sx ?? 1, t.sy ?? 1);
     if (t.alpha !== undefined) ctx.globalAlpha *= t.alpha;
-    ctx.drawImage(cv, (-b.w / 2 - PAD) * c, (-b.h / 2 - PAD) * c, (cv.width / px) * c, (cv.height / px) * c);
+    ctx.drawImage(cv, (-b.w / 2 - pad) * c, (-b.h / 2 - pad) * c, (cv.width / px) * c, (cv.height / px) * c);
     ctx.restore();
   }
   /** 블록 모양의 부드러운 그림자 */
@@ -300,6 +302,8 @@ export class Scene {
   dpr = 1;
   post = 0.6;
   bar = 0.6;
+  /** 말풍선이 넘지 않을 윗선 (px) */
+  top = 0;
   /** 집·틀을 그리는가 (시연 창은 집만) */
   frame = true;
   readonly fixedUids: ReadonlySet<number>;
@@ -984,7 +988,7 @@ export class Scene {
     const s = Math.max(c * 1.05, 34);
     const right = p.x < this.board.w / 2;
     const bx = this.px(p.x) + (right ? 1 : -1) * (c * 0.35 + s * 0.5);
-    const by = Math.max(s * 0.5 + 3, this.py(p.y) - c * 0.25 - s * 0.5);
+    const by = Math.max(this.top + s * 0.5 + 3, this.py(p.y) - c * 0.25 - s * 0.5);
     const tipX = this.px(p.x) + (right ? 1 : -1) * c * 0.28;
     const tipY = this.py(p.y) - c * 0.22;
     ctx.save();

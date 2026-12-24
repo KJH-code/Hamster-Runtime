@@ -127,32 +127,38 @@ export function demoPopup(key: string, pieces: Pieces, look: Look, calm: boolean
   return { el: e, light: true, frame: (now) => player.frame(now) };
 }
 
-/** 도움말: 키 그림 표 하나 + 이 판에 나오는 요소 다시 보기 */
-export function helpPopup(topics: string[], open: (key: string) => void, close: () => void): Popup {
+/** 도움말: 키 그림 표 하나 (손가락만 쓰는 기기면 손짓 표) + 이 판에 나오는 요소 다시 보기 */
+export function helpPopup(topics: string[], open: (key: string) => void, close: () => void, touch: boolean): Popup {
   const row = (label: string, ...keys: (string | HTMLElement)[]) =>
     el('div', 'g-row', el('span', 'g-keys', ...keys.map((k) => (typeof k === 'string' ? keycap(k) : k))), el('span', '', label));
+  const rows = touch
+    ? [
+        row('놓기·옮기기', hand('끌기')),
+        row('돌리기', hand('톡')),
+        row('치우기', hand('판 밖으로 끌기')),
+        row('부품 설명', hand('꾹')),
+      ]
+    : [
+        row('집기', '1~9'),
+        row('이전·다음', 'Q', 'E'),
+        row('옮기기', '←', '→', '↓'),
+        row('돌리기', 'Z', 'X', '↑'),
+        row('놓기·집기', 'Space'),
+        row('내려놓기', 'Esc'),
+        row('블록 ↔ 부품', 'Tab'),
+        row('부품 치우기', 'Del'),
+        row('무르기', '⌫'),
+        row('다시하기', '⇧', '⌫'),
+        row('처음부터 (꾹)', 'R'),
+        row('힌트', 'H'),
+        row('소리', 'M'),
+        row('돌리기 (끄는 중)', hand('우클릭'), hand('휠')),
+      ];
   const e = el(
     'div',
-    'g-pop g-help',
+    `g-pop g-help${touch ? ' touch' : ''}`,
     btn('g-btn g-small g-close', '닫기', close, icon('close')),
-    el(
-      'div',
-      'g-table',
-      row('집기', '1', '9'),
-      row('이전·다음', 'Q', 'E'),
-      row('옮기기', '←', '→', '↓'),
-      row('돌리기', 'Z', 'X', '↑'),
-      row('놓기·집기', 'Space'),
-      row('내려놓기', 'Esc'),
-      row('블록 ↔ 부품', 'Tab'),
-      row('부품 치우기', 'Del'),
-      row('무르기', '⌫'),
-      row('다시하기', '⇧', '⌫'),
-      row('처음부터 (꾹)', 'R'),
-      row('힌트', 'H'),
-      row('소리', 'M'),
-      row('돌리기 (끄는 중)', hand('우클릭'), hand('휠')),
-    ),
+    el('div', 'g-table', ...rows),
   );
   if (topics.length) e.append(el('div', 'g-topics', ...topics.map((k) => btn('g-topic', DEMOS[k]!.name, () => open(k), DEMOS[k]!.name))));
   return { el: e, light: false, frame: () => undefined };

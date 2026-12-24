@@ -77,7 +77,8 @@ export class Runner {
         continue;
       }
       next.push(a);
-      const keep = trace && !changed ? commonSteps(a.trace, trace) : 0;
+      // 길이 같아도 새 길에서 기다릴 자리를 지나쳤으면 거기까지 돌아온다
+      const keep = trace && !changed ? Math.min(commonSteps(a.trace, trace), goalOf(trace)) : 0;
       if (a.pos > keep) {
         a.back = keep;
         a.next = trace ? { trace, nodes } : null;

@@ -123,6 +123,14 @@ describe('되감기', () => {
     until(r, () => r.settled);
     expect(r.actors[0]!.pos).toBe(7);
   });
+  it('길이 겹쳐도 새로 기다릴 자리를 지나쳤으면 거기까지 돌아온다', () => {
+    const r = new Runner(20);
+    r.set(result([trace(0, long)]), []);
+    until(r, () => r.settled);
+    r.set(result([wait(0, down(6), 0)]), []); // 공통 단계는 5, 기다릴 곳은 투입구
+    until(r, () => r.settled);
+    expect(r.actors[0]!.pos).toBe(0);
+  });
   it('이미 집에 간 마리가 달라지면 나와서 되돌아가고, 뒤 마리는 투입구로 돌아간다', () => {
     const r = new Runner(20);
     r.set(result([trace(0, long), trace(1, long), wait(2, long, 6)]), []);
