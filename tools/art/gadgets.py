@@ -47,7 +47,7 @@ def elbow_():
     for i in range(n-1):
         for j in range(n-1):
             if ok[i,j] and ok[i+1,j] and ok[i,j+1] and ok[i+1,j+1]:k=i*n+j;F.append((k,k+1,k+n+1,k+n))
-    m=mat('el',rough=.5,coat=.3,attr='Col');o=obj('el',V,F,m,True);at=o.data.color_attributes.new('Col','FLOAT_COLOR','POINT');g=ss(.385,.350,d).reshape(-1,1);w=ss(.030,.012,np.abs(d-.375)).reshape(-1,1);c=np.array(lin('#cdbb9c'))*(1-g)+np.array(lin('#454a68'))*g;c=c*(1-w)+np.array(lin('#d8a63a'))*w;at.data.foreach_set('color',c.astype(np.float32).ravel());o.parent=e
+    m=mat('el',rough=.5,coat=.3,attr='Col');o=obj('el',V,F,m,True);at=o.data.color_attributes.new('Col','FLOAT_COLOR','POINT');g=ss(.385,.350,d).reshape(-1,1);w=ss(.030,.012,np.abs(d-.375)).reshape(-1,1);c=np.array(lin('#cdbb9c'))*(1-g)+np.array(lin('#8d7a86'))*g;c=c*(1-w)+np.array(lin('#d8a63a'))*w;at.data.foreach_set('color',c.astype(np.float32).ravel());o.parent=e
     a=np.linspace(0,2*np.pi,97)
     lathe([(.440,.06),(.452,.085),(.475,.085),(.490,.055),(.490,-.05)],GOLDD(),e,rot=(np.pi/2,0,0),seg=96)
     sph((-.27,-.045,-.27),(.040,.022,.040),GOLDD(),e,seg=20)

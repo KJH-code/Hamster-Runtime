@@ -1,11 +1,14 @@
 """렌더링한 그림을 시트로 묶어 public/art 에 쓴다: python tools/art/pack.py [품질]"""
 import os,sys,json,glob
-from PIL import Image
+from PIL import Image,ImageEnhance
 HERE=os.path.dirname(os.path.abspath(__file__));D=os.environ.get('ART_OUT','/tmp/claude-0/s/624459800715/scratchpad/art');OUT=HERE+'/../../public/art';Q=int(sys.argv[1]) if len(sys.argv)>1 else 92;SZ=2048;os.makedirs(OUT,exist_ok=True)
 for f in glob.glob(OUT+'/*'):os.remove(f)
 G={}
+def tone(g,a):
+    """펠트는 털 사이 그늘 때문에 나무보다 쨍해 보여서 채도를 조금 뺀다"""
+    return ImageEnhance.Color(a).enhance(.80) if g=='skin-felt' else a
 for f in sorted(glob.glob(D+'/sprites/*.png')):
-    n=os.path.basename(f)[:-4].replace('__','/');p=n.split('/');g=f'skin-{p[1]}' if p[0]=='block' else 'ham' if p[0]=='ham' else 'dress' if p[0]=='dress' else 'big' if p[0] in('big','title') else 'main';G.setdefault(g,[]).append((n,Image.open(f).convert('RGBA'),json.load(open(f[:-4]+'.json'))))
+    n=os.path.basename(f)[:-4].replace('__','/');p=n.split('/');g=f'skin-{p[1]}' if p[0]=='block' else 'ham' if p[0]=='ham' else 'dress' if p[0]=='dress' else 'big' if p[0] in('big','title') else 'main';G.setdefault(g,[]).append((n,tone(g,Image.open(f).convert('RGBA')),json.load(open(f[:-4]+'.json'))))
 def pack(items):
     """스카이라인: 큰 것부터 가장 낮은 자리에. 그림 사이 2px. 2048 에 못 들어가면 다음 장"""
     sheets=[];rest=sorted(items,key=lambda t:(-max(t[1].size),-t[1].height,-t[1].width,t[0]))
