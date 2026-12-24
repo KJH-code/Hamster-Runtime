@@ -24,6 +24,8 @@ export class Board {
   readonly owner: number[]; // 칸을 차지한 미노 uid, 없으면 0
   /** 부품 층. 키 = 칸 인덱스 */
   readonly parts = new Map<number, Part>();
+  /** 블록을 놓을 수 없는 칸 (고양이). 튜브 규칙과는 무관 */
+  readonly blocked = new Set<number>();
   placed: Placed[] = [];
   private nextUid = 1;
 
@@ -47,12 +49,15 @@ export class Board {
     return y * this.w + x;
   }
 
+  /** 판 안이고 블록을 놓을 수 있게 비어 있는 칸인가 */
+  isFree(x: number, y: number): boolean {
+    if (!this.inBounds(x, y)) return false;
+    const i = this.idx(x, y);
+    return this.owner[i] === 0 && !this.blocked.has(i);
+  }
+
   canPlace(shape: ShapeCell[], x: number, y: number): boolean {
-    return shape.every((c) => {
-      const px = x + c.x;
-      const py = y + c.y;
-      return this.inBounds(px, py) && this.owner[this.idx(px, py)] === 0;
-    });
+    return shape.every((c) => this.isFree(x + c.x, y + c.y));
   }
 
   place(defId: string, rot: number, x: number, y: number, defs: MinoDef[] = MINOS): Placed | null {
@@ -60,10 +65,11 @@ export class Board {
     return this.placeCells(defId, rot, shape, x, y);
   }
 
-  /** 이미 회전된 칸 목록을 (x,y) 기준으로 놓는다 */
-  placeCells(defId: string, rot: number, shape: ShapeCell[], x: number, y: number): Placed | null {
+  /** 이미 회전된 칸 목록을 (x,y) 기준으로 놓는다. uid 를 주면 그 번호로 (치웠던 미노를 되돌릴 때) */
+  placeCells(defId: string, rot: number, shape: ShapeCell[], x: number, y: number, uid = this.nextUid): Placed | null {
     if (!this.canPlace(shape, x, y)) return null;
-    const p: Placed = { uid: this.nextUid++, defId, rot: ((rot % 4) + 4) % 4, x, y, cells: shape };
+    const p: Placed = { uid, defId, rot: ((rot % 4) + 4) % 4, x, y, cells: shape };
+    this.nextUid = Math.max(this.nextUid, uid + 1);
     for (const c of shape) {
       const i = this.idx(x + c.x, y + c.y);
       this.cells[i] = c.cell;

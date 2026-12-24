@@ -7,7 +7,7 @@ import { part, put } from './helpers';
 // 테스트 전용 가격표 (src/data/prices.ts 를 바꿔도 깨지지 않게)
 const P: PriceTable = {
   minos: { 'I-tube': 5, 'O-empty': 1, 'L-tube': 3 },
-  parts: { plug: 1, gear: 2, sensor: 4, motor: 7, switch: 10 },
+  parts: { plug: 1, gear: 2, sensor: 4, motor: 7, switch: 10, tramp: 2, cannon: 3, warp: 2, sorter: 3 },
 };
 
 describe('가격 합산', () => {
