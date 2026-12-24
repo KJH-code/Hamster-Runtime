@@ -1,4 +1,4 @@
-import './ui/style.css';
-import { startShell } from './ui/shell';
+import './shell/style.css';
+import { startShell } from './shell/index';
 
 startShell(document.getElementById('app')!);
