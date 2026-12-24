@@ -144,6 +144,8 @@ export function moveFocus(root: HTMLElement, dir: Arrow): boolean {
     const dy = b.y + b.height / 2 - (a.y + a.height / 2);
     const main = (horizontal ? dx : dy) * sign;
     if (main <= 4) continue;
+    // 좌우로 갈 때 지금 것과 가로로 겹치는 것(바로 아랫줄)은 옆에 있는 것이 아니다
+    if (horizontal && (sign > 0 ? b.left < a.right - 4 : b.right > a.left + 4)) continue;
     // 옆으로 어긋난 틈 (겹치면 0)
     const gap = horizontal
       ? Math.max(0, b.top - a.bottom, a.top - b.bottom)

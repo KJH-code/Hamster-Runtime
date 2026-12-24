@@ -64,7 +64,8 @@ function modeScreen(nav: Nav, id: ModeId): Screen {
   if (!mode) return titleScreen(nav);
   const el = h('main', {});
   const cleanup = mode.open(el, () => nav.back());
-  return { el, ownsKeys: gameActive, destroy: () => cleanup?.() };
+  const focus = () => (el.dataset.want ? el.querySelector<HTMLElement>(`[data-k="${el.dataset.want}"]`) : null) ?? el.querySelector<HTMLElement>('.mode button:not(.icon):not(:disabled)');
+  return { el, focus, ownsKeys: gameActive, destroy: () => cleanup?.() };
 }
 
 function build(route: Route, nav: Nav): Screen {

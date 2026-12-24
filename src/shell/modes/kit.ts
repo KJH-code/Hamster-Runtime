@@ -87,6 +87,8 @@ export function makeKit(root: HTMLElement): Kit {
       root.replaceChildren(h('div', { class: `mode ${cls}` }, ...nodes));
       escape = opts.escape ?? null;
       redraw = opts.redraw ?? null;
+      // 처음 열릴 때는 아직 문서에 붙기 전이라 focus() 가 안 먹는다. 셸이 붙인 뒤 이 값을 보고 준다
+      root.dataset.want = opts.focus ?? '';
       focusKey(opts.focus ?? held);
       if (!root.contains(document.activeElement)) root.querySelector<HTMLElement>('.mode button:not(:disabled)')?.focus();
     },

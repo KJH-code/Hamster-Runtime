@@ -285,8 +285,8 @@ export interface Overlay {
   bad?: XY[];
 }
 
-/** 판 + 투입구 줄(위 0.6칸) + 집 줄(아래 1.2칸) */
-export const sceneRows = (hh: number): number => hh + 1.8;
+/** 판 + 투입구 줄(위 0.6칸) + 집 줄(아래 2칸) */
+export const sceneRows = (hh: number): number => hh + 2.6;
 export const SCENE_TOP = 0.6;
 
 export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, s: number, over: Overlay = {}): void {
@@ -347,7 +347,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, s: number
     const onHouse = y >= rows;
     ctx.strokeStyle = '#fff6d2';
     ctx.lineWidth = Math.max(2, s * 0.1);
-    path(ctx, (onHouse ? Math.floor(x / 2) * 2 : x) * s + 2, top + y * s + (onHouse ? s * 0.1 : 0) + 2, (onHouse ? Math.min(2, w - Math.floor(x / 2) * 2) : 1) * s - 4, (onHouse ? 1.05 : 1) * s - 4, s * 0.15);
+    path(ctx, (onHouse ? Math.floor(x / 2) * 2 : x) * s + 2, top + y * s + (onHouse ? s * 0.1 : 0) + 2, (onHouse ? Math.min(2, w - Math.floor(x / 2) * 2) : 1) * s - 4, (onHouse ? 1.85 : 1) * s - 4, s * 0.15);
     ctx.stroke();
   }
 }
