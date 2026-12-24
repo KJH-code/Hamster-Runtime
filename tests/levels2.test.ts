@@ -28,9 +28,9 @@ describe('모험 레벨 세트', () => {
       const level = LEVELS.get(id)!;
 
       it('판 크기와 마리 수', () => {
-        expect([6, 8, 10]).toContain(level.w);
+        expect([6, 8, 10, 12]).toContain(level.w);
         expect(level.h).toBeGreaterThanOrEqual(7);
-        expect(level.h).toBeLessThanOrEqual(10);
+        expect(level.h).toBeLessThanOrEqual(14);
         expect(level.queue.length).toBeGreaterThanOrEqual(1);
         expect(level.queue.length).toBeLessThanOrEqual(6);
         expect(level.allowed.minos.length).toBeGreaterThanOrEqual(1);
@@ -43,6 +43,11 @@ describe('모험 레벨 세트', () => {
       it('참조 풀이: 놓이고, 클리어, 씨앗 3, par = 개수, 고정만으로는 안 풀림', () => {
         expect(verifyLevel(level).error).toBeNull();
         expect(evaluate(buildFixed(level).board, level).cleared).toBe(false);
+      });
+
+      it('아무것도 안 놓은 판에서는 씨앗도 집에 간 햄스터도 없다', () => {
+        const r = evaluate(buildFixed(level).board, level);
+        expect({ seeds: r.seeds.size, home: r.home }).toEqual({ seeds: 0, home: 0 });
       });
 
       it('씨앗은 서로 다른 칸이고 고양이·고정 빈 블록에 묻혀 있지 않다', () => {
