@@ -1,0 +1,39 @@
+{
+  "id": "2-5",
+  "name": "용감이 먼저",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "right", "kind": "brave" },
+    { "color": "red", "inject": "left" },
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 3, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 7, "y": 2 },
+    { "x": 4, "y": 3 },
+    { "x": 0, "y": 1 }
+  ],
+  "cats": [
+    { "x": 3, "y": 4, "look": "left" }
+  ],
+  "allowed": {
+    "minos": ["I-tube", "L-tube", "J-tube", "O-empty"],
+    "parts": []
+  },
+  "par": 3,
+  "solution": {
+    "minos": [
+      { "id": "I-tube", "r": 0, "x": 3, "y": 2 },
+      { "id": "L-tube", "r": 1, "x": -1, "y": 6 },
+      { "id": "J-tube", "r": 3, "x": 6, "y": 0 }
+    ],
+    "parts": []
+  },
+  "intro": "brave"
+}

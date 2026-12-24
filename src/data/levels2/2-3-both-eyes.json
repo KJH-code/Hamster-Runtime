@@ -1,0 +1,39 @@
+{
+  "id": "2-3",
+  "name": "두리번두리번",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "right" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 },
+    { "red": 0, "blue": 1 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 1, "y": 4 },
+    { "x": 5, "y": 7 }
+  ],
+  "cats": [
+    { "x": 3, "y": 5, "look": "both" }
+  ],
+  "allowed": {
+    "minos": ["I-tube", "L-tube", "J-tube", "O-empty", "I-empty"],
+    "parts": []
+  },
+  "supply": { "I-tube": 2, "L-tube": 1, "J-tube": 1 },
+  "par": 4,
+  "solution": {
+    "minos": [
+      { "id": "I-tube", "r": 1, "x": 3, "y": 5 },
+      { "id": "I-tube", "r": 1, "x": 0, "y": 5 },
+      { "id": "L-tube", "r": 0, "x": 5, "y": 3 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 3 }
+    ],
+    "parts": []
+  }
+}
