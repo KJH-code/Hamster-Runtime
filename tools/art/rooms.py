@@ -79,7 +79,7 @@ def rooms():
     """마무리: 가장자리 소품은 흐리게, 채도와 밝기 차는 평균 쪽으로 누른다. 원본은 raw-*.npy 에 남겨 색만 다시 고칠 수 있다"""
     import cv2
     # 노출, 대비, 채도, 밝기
-    for k,(ex,cn,sa,ga) in {'den':(0,.72,.80,.86),'night':(0,.72,.74,.80),'garden':(-.25,.55,.80,.92),'kitchen':(-.30,.55,.80,.92)}.items():
+    for k,(ex,cn,sa,ga) in {'den':(0,.72,.80,.86),'night':(0,.72,.74,.80),'garden':(-.25,.72,.95,.90),'kitchen':(-.30,.70,.92,.90)}.items():
         raw=f'{OUTD}/raw-{k}.npy'
         if not os.path.exists(raw) or 'room' in ARGS and '--force' in ARGS:
             clear();global rng;rng=np.random.default_rng(4);room_(k);rig(1.6,False);sc.view_settings.exposure=.18+ex;a,_,_=shoot((-8,-4.5,8,4.5),1,48,film=False);sc.view_settings.exposure=.18;np.save(raw,a[...,:3].astype(np.float32));print('[방]',k,flush=True)

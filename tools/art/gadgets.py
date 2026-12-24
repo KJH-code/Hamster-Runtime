@@ -101,7 +101,7 @@ def cat_(pose):
         g=empty(loc,1,rot,par);bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1);D=np.array([v.co for v in bm.verts]);me=bpy.data.meshes.new('c');bm.to_mesh(me);bm.free();me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));at_=me.color_attributes.new('Col','FLOAT_COLOR','POINT');at_.data.foreach_set('color',np.c_[cf(D,**k),np.ones(len(D))].astype(np.float32).ravel());me.materials.append(m);o=bpy.data.objects.new('c',me);col.objects.link(o);o.scale=s;o.parent=g
         D=unit(rng.normal(size=(n,3)))
         if k.get('face'):  # 눈·입 둘레에는 털을 심지 않는다
-            q=D*np.array(s);D=D[~((D[:,1]<-.2)&((np.hypot(np.abs(q[:,0])-.175,q[:,2]-.075)<.140)|(np.hypot(q[:,0],q[:,2]+.15)<.125)))];n=len(D)
+            q=D*np.array(s);D=D[~((D[:,1]<-.2)&((np.hypot(np.abs(q[:,0])-.175,q[:,2]-.075)<(.122 if pose!='sleep' else 0))|((pose=='sleep')&(np.abs(q[:,2]-.0)<.045)&(np.abs(np.abs(q[:,0])-.175)<.10))|(np.hypot(q[:,0],q[:,2]+.15)<.125)))];n=len(D)
         Nn=unit(D/np.array(s));d=unit(Nn*(.5 if not an else .9)+rng.normal(size=(n,3))*.16+np.array([.35*back,.1,-.45]));hair(D*np.array(s),d,(.05+.03*rng.random(n))*ln*L0,.0066,cf(D,**k)*(.8+.4*rng.random(n))[:,None],m,g);return g
     def tube_(Q,r0,r1,n=2600,ln=1.,par=None):
         Q=curve(Q,40);R=np.linspace(r0,r1,40);V,F=sweep(Q,R,18,up=(0,1,.02),cap=True);tl=np.clip(cb*.9,0,1);o=obj('tl',V,F,M_('catl','#888da2',.8,sheen=.5),True);o.parent=par;T=unit(np.gradient(Q,axis=0));i=rng.random(n)*39;k=i.astype(int);f=(i-k)[:,None];Pc=Q[k]*(1-f)+Q[k+1]*f;d=rng.normal(size=(n,3));d-=(d*T[k]).sum(1)[:,None]*T[k];d=unit(d);s=(np.sin(i*.95)>.35)[:,None];hair(Pc+d*R[k][:,None],unit(d*(.6 if not an else 1.1)+T[k]*.8),(.05+.03*rng.random(n))*ln,.0066,(cb+(cd-cb)*s)*(.8+.4*rng.random(n))[:,None],m,par,.1)
@@ -178,7 +178,7 @@ def hat_(h,e):
     elif h=='beanie':
         g=H(.70);R=lambda q,t:(q[0]*(1+.022*math.cos(26*t)),q[1]*(1+.022*math.cos(26*t)),q[2]);lathe(dome(.64,.58,14),knit('bn','#8a78b8'),g,fn=R,seg=208);lathe([(.62,-.06),(.70,-.04),(.725,.05),(.70,.15),(.62,.17)],knit('bn2','#e6d9be'),g,fn=R,seg=208);n=2600;d=unit(rng.normal(size=(n,3)));sph((0,0,.64),.13,M_('pom','#e6d9be',.9),g);hair(d*.12+np.array([0,0,.64]),unit(d+rng.normal(size=(n,3))*.25),.07+.05*rng.random(n),.012,np.array(lin('#ece0c6')[:3])*(.75+.4*rng.random(n))[:,None],fur,g,.05)
     elif h=='straw':
-        g=H(.80,.20);m=M_('st','#d9bd7c',.8,bump=(16,1.,.6));lathe([(.50,.0),(.52,.10),(.50,.30),(.44,.37),(.25,.41),(.001,.42)],m,g);lathe([(.45,.03),(.70,.015),(.95,-.02),(1.04,-.01),(1.05,.015),(1.03,.03),(.95,.02),(.70,.055),(.45,.07)],m,g,fn=lambda q,t:(q[0],q[1],q[2]+.035*math.sin(3*t)*(np.hypot(q[0],q[1])>.8)));lathe([(.525,.04),(.540,.06),(.538,.16),(.520,.18)],M_('stb','#8a6a9c',.6),g)
+        g=H(.80,.20);m=M_('st','#efd9a4',.8,bump=(16,1.,.6));lathe([(.50,.0),(.52,.10),(.50,.30),(.44,.37),(.25,.41),(.001,.42)],m,g);lathe([(.45,.03),(.70,.015),(.95,-.02),(1.04,-.01),(1.05,.015),(1.03,.03),(.95,.02),(.70,.055),(.45,.07)],m,g,fn=lambda q,t:(q[0],q[1],q[2]+.035*math.sin(3*t)*(np.hypot(q[0],q[1])>.8)));lathe([(.525,.04),(.540,.06),(.538,.16),(.520,.18)],M_('stb','#8a6a9c',.6),g)
     elif h=='chef':
         g=H(.76);m=M_('chf','#f1eee8',.8,sheen=.3,sss=.1);lathe([(.50,-.05),(.53,-.03),(.53,.26),(.50,.29)],m,g)
         for i in range(8):a=i*np.pi/4;sph((.36*math.cos(a),.36*math.sin(a),.46),(.27,.27,.23),m,g,seg=32)

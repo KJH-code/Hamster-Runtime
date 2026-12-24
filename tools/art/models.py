@@ -170,7 +170,7 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
     def on(x,z,out=0):y=-math.sqrt(max(0,1-x*x-z*z));return shp(np.array([[x,y,z]]))[0]*(1+out)
     earm=M_('ear'+kind,K['ear'],.7,sheen=.5);armm=M_('arm'+kind,K['fu'],.8,sheen=.5);ink=M_('ink','#2a1712',.35,coat=.4);scl=M_('scl','#fffdf6',.25,coat=.8)
     # 눈
-    ex,ez,k=.38,.29,K['eye'];eye={'happy0':'joy','happy1':'joy','cheer':'joy','sleep':'shut','dizzy':'spin','scared':'wide','wow':'wide'}.get(pose,'dot');lk,lz={'peek':(.035,.0),'think':(.04,.05)}.get(pose,(0,0));hr0=.10 if eye in('joy','shut') else .21*k;hole=[(ex,ez,hr0),(-ex,ez,hr0),(0,.13,.10)]
+    ex,ez,k=.38,.29,K['eye'];eye={'happy0':'joy','happy1':'joy','cheer':'joy','sleep':'shut','dizzy':'spin','scared':'wide','wow':'wide'}.get(pose,'dot');lk,lz={'peek':(.035,.0),'think':(.04,.05)}.get(pose,(0,0));arc=None;hr0=0 if eye in('joy','shut') else .21*k;hole=[(ex,ez,hr0),(-ex,ez,hr0),(0,.13,.10)]
     for q in (-1,1):
         p=on(q*ex,ez,-.03)
         if eye in('dot','wide'):
@@ -178,7 +178,7 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
             else:
                 sph(p,(.150*k,.11,.165*k),black,e,(0,0,q*.35));sph(p+np.array([(-.045+lk)*k,-.098,(.065+lz)*k]),.043*k,white,e,seg=16);sph(p+np.array([(.05+lk)*k,-.092,(-.05+lz)*k]),.020*k,white,e,seg=12)
         elif eye in('joy','shut'):
-            a=np.linspace(.12,np.pi-.12,14);sg=1 if eye=='joy' else -1;w=.155*max(k,1);Q=np.array([on(q*ex+w*math.cos(t),ez-.05*sg+.13*sg*math.sin(t),.035) for t in a]);pipe(Q,np.r_[.026,np.full(12,.046),.026],ink,e,10,up=(0,0,1))
+            a=np.linspace(.12,np.pi-.12,14);sg=1 if eye=='joy' else -1;w=.155*max(k,1);arc=np.array([(ex+w*math.cos(t),ez-.05*sg+.13*sg*math.sin(t)) for t in a]);Q=np.array([on(q*ex+w*math.cos(t),ez-.05*sg+.13*sg*math.sin(t),.035) for t in a]);pipe(Q,np.r_[.026,np.full(12,.046),.026],ink,e,10,up=(0,0,1))
         else:
             sph(p,(.200*k,.10,.205*k),scl,e,(0,0,q*.35));a=np.linspace(0,4.3*np.pi,60);Q=np.array([on(q*ex+q*(.012+.0125*t)*k*math.cos(t),ez+(.012+.0125*t)*k*math.sin(t),.085) for t in a]);pipe(Q,.021,ink,e,8,up=(0,1,0))
     # 귀
@@ -201,7 +201,10 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
     H={'idle':[(.36,-.90,-.66)]*2,'fall':[(1.10,-.42,.62)]*2,'climb':[(1.02,.10,.78),(1.02,.10,.46)],'peek':[(.40,-.90,-.66),(.60,-1.00,.62)],'happy0':[(1.12,-.40,.62),(1.12,-.46,-.42)],'happy1':[(1.12,-.46,-.42),(1.12,-.40,.62)],'scared':[(.24,-1.08,-.16)]*2,'dizzy':[(1.10,-.44,-.62),(1.12,-.44,-.30)],'sleep':[(.17,-.93,-.66)]*2,'cheer':[(1.10,-.42,.60)]*2,'think':[(.40,-.93,-.66),(.20,-1.10,-.17)],'wow':[(.86,-.86,-.10)]*2}.get(pose)
     if H:
         for q,h in zip((-1,1),H):
-            h=np.array(h)*np.array([q,1,1]);out=abs(h[0])>.84;a=np.array([q*(.86 if pose=='peek' and q>0 else .80 if out else .66),.05 if view=='climb' else -.36 if out else -.62,-.10 if h[2]>.2 else (-.45 if out else -.55)]);capsule(a,h+(a-h)*.12,.19,.135,armm,e);sph(h,(.135,.115,.14),skin,e)
+            h=np.array(h)*np.array([q,1,1]);out=abs(h[0])>.84;a=np.array([q*(.86 if pose=='peek' and q>0 else .80 if out else .66),.05 if view=='climb' else -.36 if out else -.62,-.10 if h[2]>.2 else (-.45 if out else -.55)]);capsule(a,h+(a-h)*.12,.19,.135,armm,e)
+            if nh>20000:  # 크게 보는 그림은 팔에도 털
+                m_=nh//18;b=h+(a-h)*.16;ax=(b-a)/np.linalg.norm(b-a);t=rng.random(m_)[:,None];d=rng.normal(size=(m_,3));d=unit(d-(d@ax)[:,None]*ax);hair(a+(b-a)*t+d*(.19-.055*t),unit(d*.55+ax*.8+rng.normal(size=(m_,3))*.12),.055+.03*rng.random(m_),.0085*thick,(fu+(be-fu)*.10)*(.80+.42*rng.random(m_))[:,None],fur,e,.1)
+            sph(h,(.135,.115,.14),skin,e)
             u=unit((h-a)[None])[0]
             for j in (-1,0,1):sd=np.array([1,0,0]) if abs(u[2])>.5 else np.array([0,0,1]);sph(h+u*.10+sd*j*.07+np.array([0,-.03,0]),(.047,.05,.047),skin,e,seg=16)
     # 발
@@ -241,6 +244,7 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
     nh=int(nh*(1.15 if big else 1));D=unit(rng.normal(size=(nh*2,3)));kp=np.abs(D[:,2]+.33)>.12
     if kind=='brave':kp&=np.abs(D[:,2]-.60)>.075
     for hx,hz,hr in hole:kp&=~((D[:,1]<0)&(np.hypot(D[:,0]-hx,D[:,2]-hz)<hr*.80))
+    if arc is not None:kp&=~((D[:,1]<0)&(np.hypot(np.abs(D[:,0])[:,None]-arc[None,:,0],D[:,2][:,None]-arc[None,:,1]).min(1)<.055))
     D=D[kp][:nh];n=len(D);S=shp(D);fl=np.array([0,.55,-.55])+np.c_[D[:,0]*.5,np.zeros(n),np.zeros(n)];fl=fl-(fl*D).sum(1)[:,None]*D;dr_=unit(D*.62+fl*.75+rng.normal(size=(n,3))*.17);fc=ss(-.35,-.8,D[:,1])*ss(-.2,.1,D[:,2]);ln=(.080+.042*rng.random(n))*(1-.5*fc)*(.85 if kind=='tiny' else 1)
     hair(S*.992,dr_,ln,.0085*thick,cl(D)*(.80+.42*rng.random(n))[:,None],fur,e);return e
 def ribbon(Q,m,par,qi=0,flat=False,w0=.115,w1=.07,fringe=9):
