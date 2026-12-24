@@ -1,7 +1,9 @@
 import bpy,bmesh,sys,math,numpy as np
 from mathutils import Vector,Matrix
 A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-OUT,RW,SPP,HM=A[0],int(A[1]),int(A[2]),float(A[3])
+# mock.py·keyart.py 는 OUT RW SPP HM 을 넘긴다. render.py 처럼 안 넘기면 기본값
+try:OUT,RW,SPP,HM=A[0],int(A[1]),int(A[2]),float(A[3])
+except (IndexError,ValueError):OUT,RW,SPP,HM='',800,40,1.
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;col=sc.collection;rng=np.random.default_rng(4)
 def lin(h,k=1.):
     c=np.array([int(h[i:i+2],16)/255 for i in (1,3,5)]);c=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)*k;return (*c,1.)
