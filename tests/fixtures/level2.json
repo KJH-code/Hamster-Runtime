@@ -1,0 +1,25 @@
+{
+  "id": "t-1",
+  "name": "통통",
+  "w": 8,
+  "h": 8,
+  "queue": [{ "color": "red", "inject": "left" }],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 2 },
+    { "x": 1, "y": 4 },
+    { "x": 2, "y": 6 }
+  ],
+  "allowed": { "minos": ["O-empty", "I-tube"], "parts": ["tramp", "warp", "sorter", "cannon"] },
+  "supply": { "O-empty": 1, "tramp": 1 },
+  "par": 2,
+  "solution": {
+    "minos": [{ "id": "O-empty", "r": 0, "x": 0, "y": 6 }],
+    "parts": [{ "x": 0, "y": 6, "type": "tramp", "dir": "right" }]
+  }
+}
