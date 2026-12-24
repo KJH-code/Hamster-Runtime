@@ -130,7 +130,7 @@ def piece(skin,l,r):
     if skin=='wood':return block(cs,woodf('w',*c,s,0 if horiz(cs) else 2))
     if skin=='fixed':return block(cs,woodf('f','#f6ead6','#e3cfae','#c7ae86',s+31,0 if horiz(cs) else 2))
     if skin=='felt':
-        o=block(cs,feltm(c,s),.13);stitches(cs,M_('thr','#e9dcc4',.9));Q,Nn=surf(o,26000);d=unit(Nn*.55+rng.normal(size=Q.shape)*.55);cc=np.array(lin(mixc(c[1],c[0],.4))[:3])*(.82+.4*rng.random(len(Q)))[:,None];hair(Q,d,.022+.022*rng.random(len(Q)),.0035,cc,fur,None,.1);return o
+        o=block(cs,feltm(c,s),.13);stitches(cs,M_('thr','#e9dcc4',.9));Q,Nn=surf(o,26000);d=unit(Nn*.55+rng.normal(size=Q.shape)*.55);cc=np.array(lin(mixc(c[1],c[0],.65))[:3])*(.82+.4*rng.random(len(Q)))[:,None];hair(Q,d,.022+.022*rng.random(len(Q)),.0035,cc,fur,None,.1);return o
     if skin=='cookie':
         o=block(cs,cookiem(c,s),.16);r2=np.random.default_rng(s*10+r);chip=M_('chip','#5b3a28',.4,coat=.35)
         for x,y in cs:
@@ -203,7 +203,7 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
         for q,h in zip((-1,1),H):
             h=np.array(h)*np.array([q,1,1]);out=abs(h[0])>.84;a=np.array([q*(.86 if pose=='peek' and q>0 else .80 if out else .66),.05 if view=='climb' else -.36 if out else -.62,-.10 if h[2]>.2 else (-.45 if out else -.55)]);capsule(a,h+(a-h)*.12,.19,.135,armm,e)
             if nh>20000:  # 크게 보는 그림은 팔에도 털
-                m_=nh//18;b=h+(a-h)*.16;ax=(b-a)/np.linalg.norm(b-a);t=rng.random(m_)[:,None];d=rng.normal(size=(m_,3));d=unit(d-(d@ax)[:,None]*ax);hair(a+(b-a)*t+d*(.19-.055*t),unit(d*.55+ax*.8+rng.normal(size=(m_,3))*.12),.055+.03*rng.random(m_),.0085*thick,(fu+(be-fu)*.10)*(.80+.42*rng.random(m_))[:,None],fur,e,.1)
+                m_=nh//18;b=h+(a-h)*.16;ax=(b-a)/np.linalg.norm(b-a);t=rng.random(m_)[:,None]*1.2-.2;d=rng.normal(size=(m_,3));d=unit(d-(d@ax)[:,None]*ax);hair(a+(b-a)*t+d*(.19-.055*t),unit(d*.55+ax*.8+rng.normal(size=(m_,3))*.12),.055+.03*rng.random(m_),.0085*thick,(fu*1.15+(be-fu)*.22)*(.85+.42*rng.random(m_))[:,None],fur,e,.1)
             sph(h,(.135,.115,.14),skin,e)
             u=unit((h-a)[None])[0]
             for j in (-1,0,1):sd=np.array([1,0,0]) if abs(u[2])>.5 else np.array([0,0,1]);sph(h+u*.10+sd*j*.07+np.array([0,-.03,0]),(.047,.05,.047),skin,e,seg=16)
