@@ -1,0 +1,11 @@
+{
+  "id": "dev-busy", "name": "온갖 것", "w": 10, "h": 12,
+  "queue": [{ "color": "red", "inject": "left" }, { "color": "blue", "inject": "right", "kind": "tiny" }, { "color": "red", "inject": "left", "kind": "big" }, { "color": "blue", "inject": "right", "kind": "brave" }],
+  "bins": [{ "red": 0, "blue": 0 }, { "red": 2, "blue": 0 }, { "red": 0, "blue": 0 }, { "red": 1, "blue": 1 }, { "red": 0, "blue": 2 }],
+  "seeds": [{ "x": 0, "y": 2 }, { "x": 4, "y": 5 }, { "x": 9, "y": 4 }],
+  "cats": [{ "x": 5, "y": 4, "look": "left" }],
+  "allowed": { "minos": ["I-tube", "O-tube", "T-tube-a", "S-tube", "Z-tube", "L-tube", "J-tube", "O-empty", "I-empty"], "parts": ["gear", "motor", "sensor", "switch", "sorter", "plug", "tramp", "cannon", "warp"] },
+  "supply": { "tramp": 2, "I-tube": 3 },
+  "par": 6,
+  "fixed": { "minos": [{ "id": "O-empty", "r": 0, "x": 5, "y": 5 }, { "id": "I-empty", "r": 0, "x": 6, "y": 8 }], "parts": [] }
+}

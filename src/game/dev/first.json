@@ -1,0 +1,11 @@
+{
+  "id": "dev-first", "name": "처음 놓기", "w": 6, "h": 7,
+  "queue": [{ "color": "red", "inject": "left" }],
+  "bins": [{ "red": 0, "blue": 0 }, { "red": 1, "blue": 0 }, { "red": 0, "blue": 0 }],
+  "seeds": [{ "x": 0, "y": 2 }, { "x": 0, "y": 5 }, { "x": 1, "y": 6 }],
+  "allowed": { "minos": ["L-tube"], "parts": [] },
+  "par": 1,
+  "fixed": { "minos": [], "parts": [] },
+  "solution": { "minos": [{ "id": "L-tube", "r": 1, "x": -1, "y": 4 }], "parts": [] },
+  "intro": "drop"
+}

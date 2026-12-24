@@ -1,0 +1,19 @@
+{
+  "id": "dev-perf", "name": "무거운 판", "w": 10, "h": 12,
+  "queue": [{ "color": "red", "inject": "left" }, { "color": "red", "inject": "left" }, { "color": "red", "inject": "left" }, { "color": "red", "inject": "left" }],
+  "bins": [{ "red": 9, "blue": 0 }, { "red": 9, "blue": 0 }, { "red": 9, "blue": 0 }, { "red": 9, "blue": 0 }, { "red": 9, "blue": 0 }],
+  "seeds": [{ "x": 0, "y": 2 }, { "x": 1, "y": 6 }, { "x": 2, "y": 10 }],
+  "cats": [{ "x": 7, "y": 2, "look": "left" }],
+  "allowed": { "minos": ["I-tube", "L-tube", "O-empty", "Z-tube"], "parts": ["gear", "motor", "sensor", "tramp"] },
+  "par": 9,
+  "fixed": {
+    "minos": [
+      { "id": "I-tube", "r": 1, "x": -2, "y": 2 }, { "id": "L-tube", "r": 1, "x": -1, "y": 6 }, { "id": "O-empty", "r": 0, "x": 1, "y": 2 }, { "id": "O-empty", "r": 0, "x": 1, "y": 4 },
+      { "id": "O-empty", "r": 0, "x": 3, "y": 2 }, { "id": "O-empty", "r": 0, "x": 3, "y": 4 }, { "id": "I-empty", "r": 0, "x": 5, "y": 4 }, { "id": "O-empty", "r": 0, "x": 0, "y": 10 },
+      { "id": "Z-tube", "r": 0, "x": 5, "y": 9 }, { "id": "I-tube", "r": 0, "x": 5, "y": 6 }, { "id": "O-empty", "r": 0, "x": 8, "y": 9 }, { "id": "S-tube", "r": 0, "x": 2, "y": 8 }
+    ],
+    "parts": [
+      { "x": 0, "y": 3, "type": "sensor" }, { "x": 1, "y": 3, "type": "motor", "dir": "cw" }, { "x": 2, "y": 3, "type": "gear" }, { "x": 2, "y": 4, "type": "gear" }, { "x": 3, "y": 4, "type": "gear" }, { "x": 0, "y": 10, "type": "tramp", "dir": "right" }
+    ]
+  }
+}
