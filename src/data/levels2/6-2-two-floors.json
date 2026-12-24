@@ -1,7 +1,7 @@
 {
   "id": "6-2",
   "name": "번갈아 그리고 색깔",
-  "w": 8,
+  "w": 12,
   "h": 12,
   "queue": [
     { "color": "red", "inject": "right" },
@@ -12,15 +12,17 @@
     { "color": "blue", "inject": "right" }
   ],
   "bins": [
+    { "red": 0, "blue": 0 },
     { "red": 2, "blue": 1 },
+    { "red": 0, "blue": 0 },
     { "red": 1, "blue": 0 },
     { "red": 0, "blue": 0 },
     { "red": 0, "blue": 2 }
   ],
   "seeds": [
-    { "x": 2, "y": 3 },
-    { "x": 1, "y": 6 },
-    { "x": 1, "y": 10 }
+    { "x": 6, "y": 3 },
+    { "x": 4, "y": 1 },
+    { "x": 3, "y": 4 }
   ],
   "allowed": {
     "minos": ["T-empty", "L-tube", "I-tube"],
@@ -30,28 +32,31 @@
   "par": 5,
   "fixed": {
     "minos": [
-      { "id": "L-tube", "r": 0, "x": 5, "y": 0 },
-      { "id": "J-tube", "r": 1, "x": 2, "y": 1 },
-      { "id": "J-tube", "r": 1, "x": 0, "y": 3 },
-      { "id": "L-tube", "r": 3, "x": 4, "y": 3 },
-      { "id": "I-tube", "r": 1, "x": 3, "y": 6 },
-      { "id": "T-tube-a", "r": 1, "x": 2, "y": 8 },
-      { "id": "T-tube-b", "r": 3, "x": 6, "y": 8 },
-      { "id": "T-empty", "r": 2, "x": 2, "y": 3 }
+      { "id": "I-tube", "r": 1, "x": 9, "y": 0 },
+      { "id": "L-tube", "r": 0, "x": 9, "y": 4 },
+      { "id": "I-tube", "r": 0, "x": 6, "y": 3 },
+      { "id": "L-tube", "r": 1, "x": 4, "y": 1 },
+      { "id": "T-tube-a", "r": 1, "x": 2, "y": 0 },
+      { "id": "I-tube", "r": 1, "x": 4, "y": 5 },
+      { "id": "J-tube", "r": 2, "x": 6, "y": 8 },
+      { "id": "T-tube-b", "r": 2, "x": 5, "y": 9 },
+      { "id": "T-tube-a", "r": 2, "x": 9, "y": 9 },
+      { "id": "I-empty", "r": 1, "x": 5, "y": 0 },
+      { "id": "I-empty", "r": 1, "x": 5, "y": 5 }
     ],
     "parts": [
-      { "x": 2, "y": 4, "type": "motor", "dir": "cw" },
-      { "x": 4, "y": 4, "type": "motor", "dir": "ccw" }
+      { "x": 7, "y": 3, "type": "motor", "dir": "cw" },
+      { "x": 7, "y": 5, "type": "motor", "dir": "ccw" }
     ]
   },
   "solution": {
     "minos": [],
     "parts": [
-      { "x": 3, "y": 3, "type": "switch", "common": "N", "start": "A" },
-      { "x": 5, "y": 9, "type": "sorter", "common": "N", "start": "A" },
-      { "x": 1, "y": 4, "type": "sensor" },
-      { "x": 5, "y": 4, "type": "sensor" },
-      { "x": 3, "y": 4, "type": "gear" }
+      { "x": 6, "y": 4, "type": "switch", "common": "E", "start": "A" },
+      { "x": 8, "y": 10, "type": "sorter", "common": "N", "start": "A" },
+      { "x": 6, "y": 3, "type": "sensor" },
+      { "x": 6, "y": 5, "type": "sensor" },
+      { "x": 7, "y": 4, "type": "gear" }
     ]
   }
 }
