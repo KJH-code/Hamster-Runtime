@@ -2,59 +2,56 @@
   "id": "6-2",
   "name": "번갈아 그리고 색깔",
   "w": 8,
-  "h": 10,
+  "h": 12,
   "queue": [
-    { "color": "red", "inject": "left" },
-    { "color": "red", "inject": "left" },
-    { "color": "blue", "inject": "left" },
-    { "color": "blue", "inject": "left" },
-    { "color": "red", "inject": "left" },
-    { "color": "blue", "inject": "left" }
+    { "color": "red", "inject": "right" },
+    { "color": "red", "inject": "right" },
+    { "color": "blue", "inject": "right" },
+    { "color": "blue", "inject": "right" },
+    { "color": "red", "inject": "right" },
+    { "color": "blue", "inject": "right" }
   ],
   "bins": [
-    { "red": 1, "blue": 2 },
-    { "red": 2, "blue": 0 },
+    { "red": 2, "blue": 1 },
+    { "red": 1, "blue": 0 },
     { "red": 0, "blue": 0 },
-    { "red": 0, "blue": 1 }
+    { "red": 0, "blue": 2 }
   ],
   "seeds": [
-    { "x": 0, "y": 1 },
-    { "x": 3, "y": 2 },
-    { "x": 3, "y": 6 }
+    { "x": 2, "y": 3 },
+    { "x": 1, "y": 6 },
+    { "x": 1, "y": 10 }
   ],
   "allowed": {
-    "minos": ["I-empty", "T-empty"],
-    "parts": ["sensor", "gear", "switch", "sorter", "plug"]
+    "minos": ["T-empty", "L-tube", "I-tube"],
+    "parts": ["switch", "sorter", "sensor", "gear"]
   },
-  "supply": { "sensor": 2, "gear": 2, "switch": 1, "sorter": 1, "plug": 1 },
-  "par": 6,
+  "supply": { "T-empty": 1, "L-tube": 1, "I-tube": 1, "switch": 1, "sorter": 1, "sensor": 2, "gear": 1 },
+  "par": 5,
   "fixed": {
     "minos": [
-      { "id": "L-tube", "r": 2, "x": 0, "y": 5 },
-      { "id": "J-tube", "r": 2, "x": 3, "y": 5 },
-      { "id": "O-empty", "r": 0, "x": 1, "y": 4 },
-      { "id": "L-empty", "r": 2, "x": 0, "y": 2 },
-      { "id": "I-tube", "r": 1, "x": 1, "y": 2 },
-      { "id": "J-tube", "r": 0, "x": 0, "y": 1 },
-      { "id": "O-empty", "r": 0, "x": 4, "y": 4 },
-      { "id": "I-empty", "r": 0, "x": 3, "y": 8 },
-      { "id": "L-tube", "r": 2, "x": 2, "y": 7 },
-      { "id": "J-tube", "r": 2, "x": 5, "y": 7 }
+      { "id": "L-tube", "r": 0, "x": 5, "y": 0 },
+      { "id": "J-tube", "r": 1, "x": 2, "y": 1 },
+      { "id": "J-tube", "r": 1, "x": 0, "y": 3 },
+      { "id": "L-tube", "r": 3, "x": 4, "y": 3 },
+      { "id": "I-tube", "r": 1, "x": 3, "y": 6 },
+      { "id": "T-tube-a", "r": 1, "x": 2, "y": 8 },
+      { "id": "T-tube-b", "r": 3, "x": 6, "y": 8 },
+      { "id": "T-empty", "r": 2, "x": 2, "y": 3 }
     ],
     "parts": [
-      { "x": 4, "y": 5, "type": "motor", "dir": "ccw" },
-      { "x": 1, "y": 5, "type": "motor", "dir": "ccw" }
+      { "x": 2, "y": 4, "type": "motor", "dir": "cw" },
+      { "x": 4, "y": 4, "type": "motor", "dir": "ccw" }
     ]
   },
   "solution": {
     "minos": [],
     "parts": [
-      { "x": 3, "y": 6, "type": "switch", "common": "N", "start": "B" },
-      { "x": 4, "y": 6, "type": "sensor" },
-      { "x": 3, "y": 5, "type": "gear" },
-      { "x": 1, "y": 6, "type": "sensor" },
-      { "x": 2, "y": 5, "type": "gear" },
-      { "x": 5, "y": 8, "type": "sorter", "common": "N", "start": "A" }
+      { "x": 3, "y": 3, "type": "switch", "common": "N", "start": "A" },
+      { "x": 5, "y": 9, "type": "sorter", "common": "N", "start": "A" },
+      { "x": 1, "y": 4, "type": "sensor" },
+      { "x": 5, "y": 4, "type": "sensor" },
+      { "x": 3, "y": 4, "type": "gear" }
     ]
   }
 }
