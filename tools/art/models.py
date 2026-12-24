@@ -89,16 +89,18 @@ def bumpn(N,L,b,facs):
 def feltm(c,s):
     m=mat('felt',rough=.95,sheen=.35);N,L,b=nodes(m);f,_=noise(N,L,3.2,4,.4,off=s);g,_=noise(N,L,34,4,1.2,off=s);L.new(ramp(N,L,f,[(.3,lin(mixc(c[1],c[2],.12))),(.7,lin(mixc(c[1],c[0],.45)))]),b.inputs['Base Color']);bumpn(N,L,b,[(f,.25,.05),(g,.9,.03)]);return m
 def cookiem(c,s):
-    m=mat('cookie',rough=.78);N,L,b=nodes(m);k=[mixc(h,'#d9ab6c',.30) for h in c];f,_=noise(N,L,4.5,5,.5,off=s);g,_=noise(N,L,17,5,.3,off=s+4)
+    m=mat('cookie',rough=.78);N,L,b=nodes(m);k=[mixc(h,'#d9ab6c',.36) for h in c];f,_=noise(N,L,4.5,5,.5,off=s);g,_=noise(N,L,17,5,.3,off=s+4)
     base=ramp(N,L,f,[(.28,lin(mixc(k[1],'#a8763f',.30))),(.5,lin(k[1])),(.75,lin(k[0]))])
     # 가장자리는 더 구워진 색: 앞면에서 벗어날수록
     ge=N.new('ShaderNodeNewGeometry');sx=N.new('ShaderNodeSeparateXYZ');L.new(ge.outputs['Normal'],sx.inputs[0]);mr=N.new('ShaderNodeMapRange');mr.inputs[1].default_value=-.97;mr.inputs[2].default_value=-.45;mr.inputs[4].default_value=.62;L.new(sx.outputs[1],mr.inputs[0]);mx=N.new('ShaderNodeMixRGB');L.new(mr.outputs[0],mx.inputs[0]);L.new(base,mx.inputs[1]);mx.inputs[2].default_value=lin('#a06a38');L.new(mx.outputs[0],b.inputs['Base Color']);bumpn(N,L,b,[(f,.55,.09),(g,.7,.035)]);return m
 def icem(c,s):
-    m=mat('ice',rough=.12,coat=.8);N,L,b=nodes(m);f,v=noise(N,L,1.5,4,1.4,off=s);vo=N.new('ShaderNodeTexVoronoi');vo.feature='DISTANCE_TO_EDGE';vo.inputs['Scale'].default_value=1.15;g,_=noise(N,L,2.2,3,off=s+9)
+    m=mat('ice',rough=.12,coat=.8);N,L,b=nodes(m);f,v=noise(N,L,1.5,4,1.4,off=s);vo=N.new('ShaderNodeTexVoronoi');vo.feature='DISTANCE_TO_EDGE';vo.inputs['Scale'].default_value=.62;g,_=noise(N,L,2.2,3,off=s+9)
     ad=N.new('ShaderNodeVectorMath');ad.operation='MULTIPLY_ADD';L.new(g,ad.inputs[0]);ad.inputs[1].default_value=(.55,)*3;L.new(v,ad.inputs[2]);L.new(ad.outputs[0],vo.inputs['Vector'])
     base=ramp(N,L,f,[(.30,lin(mixc(c[1],c[2],.25))),(.52,lin(c[1])),(.78,lin(mixc(c[0],'#eaf6ff',.45)))])
-    cr=ramp(N,L,vo.outputs[0],[(0.,(.75,.75,.75,1)),(.028,(.16,.16,.16,1)),(.12,(0,0,0,1))]);mx=N.new('ShaderNodeMixRGB');L.new(cr,mx.inputs[0]);L.new(base,mx.inputs[1]);mx.inputs[2].default_value=lin('#f0f9ff')
-    lw=N.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.35;m2=N.new('ShaderNodeMixRGB');L.new(lw.outputs['Facing'],m2.inputs[0]);L.new(mx.outputs[0],m2.inputs[1]);m2.inputs[2].default_value=lin('#e6f4ff');L.new(m2.outputs[0],b.inputs['Base Color'])
+    cr=ramp(N,L,vo.outputs[0],[(0.,(.34,.34,.34,1)),(.016,(.07,.07,.07,1)),(.07,(0,0,0,1))]);mx=N.new('ShaderNodeMixRGB');L.new(cr,mx.inputs[0]);L.new(base,mx.inputs[1]);mx.inputs[2].default_value=lin('#f0f9ff')
+    # 얼음 면에 비치는 비스듬한 빛 띠
+    wv=N.new('ShaderNodeTexWave');wv.bands_direction='DIAGONAL';wv.inputs['Scale'].default_value=.23;wv.inputs['Distortion'].default_value=.25;wv.inputs['Phase Offset'].default_value=s*1.7;L.new(v,wv.inputs['Vector']);bd=ramp(N,L,wv.outputs['Fac'],[(.80,(0,0,0,1)),(.84,(.26,.26,.26,1)),(1.,(.34,.34,.34,1))]);m3=N.new('ShaderNodeMixRGB');L.new(bd,m3.inputs[0]);L.new(mx.outputs[0],m3.inputs[1]);m3.inputs[2].default_value=lin('#eef8ff')
+    lw=N.new('ShaderNodeLayerWeight');lw.inputs[0].default_value=.50;m2=N.new('ShaderNodeMixRGB');L.new(lw.outputs['Facing'],m2.inputs[0]);L.new(m3.outputs[0],m2.inputs[1]);m2.inputs[2].default_value=lin('#e6f4ff');L.new(m2.outputs[0],b.inputs['Base Color'])
     b.inputs['Subsurface Weight'].default_value=.35;b.inputs['Subsurface Radius'].default_value=(.10,.14,.18);bumpn(N,L,b,[(f,.35,.12)]);return m
 def outline(cs,d):
     """칸 묶음의 바깥선을 d 만큼 안으로 들인 꼭짓점 (z 위쪽 좌표)"""
@@ -119,7 +121,7 @@ def stitches(cs,m):
     for i in range(n):
         a,b=K[i],K[(i+1)%n];l=np.linalg.norm(b-a);u=(b-a)/l;k=max(1,round(l/.20));st=l/k
         for j in range(k):
-            p,q=a+u*(j*st+st*.22),a+u*(j*st+st*.78);t=np.linspace(0,1,7);Q=np.array([[*(p+(q-p)*s),-.503-.020*math.sin(math.pi*s)] for s in t])[:,[0,2,1]];V,F=sweep(Q,np.array([.012,.019,.021,.022,.021,.019,.012]),10,up=(0,1,.01),cap=True);obj('st',V,F,m,True)
+            p,q=a+u*(j*st+st*.22),a+u*(j*st+st*.78);t=np.linspace(0,1,7);Q=np.array([[*(p+(q-p)*s),-.503-.012*math.sin(math.pi*s)] for s in t])[:,[0,2,1]];V,F=sweep(Q,np.array([.007,.012,.013,.013,.013,.012,.007]),10,up=(0,1,.01),cap=True);obj('st',V,F,m,True)
 def surf(o,n,front=True):
     """다듬은(베벨 뒤) 면에서 고르게 뽑은 점과 법선"""
     dg=bpy.context.evaluated_depsgraph_get();me=o.evaluated_get(dg).to_mesh();me.calc_loop_triangles();T=np.empty(len(me.loop_triangles)*3,int);me.loop_triangles.foreach_get('vertices',T);T=T.reshape(-1,3);V=np.empty(len(me.vertices)*3);me.vertices.foreach_get('co',V);V=V.reshape(-1,3);A,B_,C_=V[T[:,0]],V[T[:,1]],V[T[:,2]];X=np.cross(B_-A,C_-A);ar=np.linalg.norm(X,axis=1);w=ar*((X[:,1]/np.maximum(ar,1e-9))<.3)*(A[:,1]<.1);i=rng.choice(len(T),n,p=w/w.sum());u,v=rng.random(n),rng.random(n);f=u+v>1;u[f],v[f]=1-u[f],1-v[f];return A[i]+(B_-A)[i]*u[:,None]+(C_-A)[i]*v[:,None],X[i]/ar[i][:,None]
@@ -128,7 +130,7 @@ def piece(skin,l,r):
     if skin=='wood':return block(cs,woodf('w',*c,s,0 if horiz(cs) else 2))
     if skin=='fixed':return block(cs,woodf('f','#f6ead6','#e3cfae','#c7ae86',s+31,0 if horiz(cs) else 2))
     if skin=='felt':
-        o=block(cs,feltm(c,s),.13);stitches(cs,M_('thr','#f7ead2',.8));Q,Nn=surf(o,26000);d=unit(Nn*.55+rng.normal(size=Q.shape)*.55);cc=np.array(lin(mixc(c[1],c[0],.4))[:3])*(.82+.4*rng.random(len(Q)))[:,None];hair(Q,d,.022+.022*rng.random(len(Q)),.0035,cc,fur,None,.1);return o
+        o=block(cs,feltm(c,s),.13);stitches(cs,M_('thr','#e9dcc4',.9));Q,Nn=surf(o,26000);d=unit(Nn*.55+rng.normal(size=Q.shape)*.55);cc=np.array(lin(mixc(c[1],c[0],.4))[:3])*(.82+.4*rng.random(len(Q)))[:,None];hair(Q,d,.022+.022*rng.random(len(Q)),.0035,cc,fur,None,.1);return o
     if skin=='cookie':
         o=block(cs,cookiem(c,s),.16);r2=np.random.default_rng(s*10+r);chip=M_('chip','#5b3a28',.4,coat=.35)
         for x,y in cs:
@@ -137,7 +139,7 @@ def piece(skin,l,r):
                 for _ in range(30):
                     p=r2.uniform(.2,.8,2)
                     if all(np.hypot(*(p-q))>.27 for q in K):K.append(p);break
-            for p in K:k=r2.uniform(.050,.080);sph((x+p[0],-.495,-y-1+p[1]),(k*1.15,k*.75,k),chip,None,(0,r2.uniform(0,3),0),20)
+            for p in K:k=r2.uniform(.058,.095);sph((x+p[0],-.495,-y-1+p[1]),(k*1.15,k*.75,k),chip,None,(0,r2.uniform(0,3),0),20)
         return o
     if skin=='ice':return block(cs,icem(c,s),.11)
 # ---------- 햄스터
@@ -263,8 +265,8 @@ def brave(e,shp,view,ph,pose):
     U=np.linspace(-1,1,33);W=np.linspace(0,1,14);V=[]
     for v in W:
         for u in U:
-            t=np.pi/2+u*(1.45 if view!='run' else 1.25);r=1.06+(.38 if view!='run' else .16)*v**.8+.05*v*math.sin(u*11+ph);x,yy=r*math.cos(t)*1.03,r*math.sin(t);z=-.26-.74*v+.03*v*math.cos(u*11)
-            if view=='run':yy+=.50*v+.10*v*math.sin(ph+v*3);z=-.22-.50*v+.10*v*math.sin(ph+u*2+v*3)
+            t=np.pi/2+u*(1.45 if view!='run' else 1.25);r=1.06+(.38 if view!='run' else .16)*v**.8+.05*v*math.sin(u*11+ph);x,yy=r*math.cos(t)*1.03,r*math.sin(t);z=(-.52-.50*v if view=='climb' else -.26-.74*v)+.03*v*math.cos(u*11)
+            if view=='run':yy+=.72*v+.08*v*math.sin(ph+v*3);z=-.12+.20*v-.62*v*abs(u)+.09*v*math.sin(ph+u*2+v*3)
             if pose=='fall':z+=.30*v*v;x*=1+.12*v
             V.append((x,yy,z))
     n=len(U);o=P(obj('cp',V,[(i*n+j,i*n+j+1,(i+1)*n+j+1,(i+1)*n+j) for i in range(len(W)-1) for j in range(n-1)],y,True),e);s=o.modifiers.new('s','SOLIDIFY');s.thickness=.05;s.offset=0;b=o.modifiers.new('b','BEVEL');b.width=.015;b.segments=2;b.limit_method='ANGLE'
