@@ -4,14 +4,16 @@
  * 레벨 = 판 크기, 대기열(고정 순서), 통별 색 마릿수 조건, 사용 가능한 미노·부품 종류, 예산,
  *        (선택) 고정 미노·부품, (선택) 참조 풀이.
  * 클리어 = 대기열을 끝까지 돌린 뒤 모든 통의 색별 마릿수가 조건과 같고, 총 가격 ≤ 예산.
+ * v2 레벨(docs/V2.md 7절)은 씨앗·고양이·supply·par 를 더 갖고 예산이 없다. 판정은 live.ts, 풀이 검증은 verify.ts.
  * 미노 좌표는 중력 모드(SRS) 자세 {r, x, y} — stack.ts 의 cellsOf 기준.
  */
 import { MINOS, type MinoDef } from '../data/minos';
 import type { PriceTable } from '../data/prices';
 import { Board, findDef } from './board';
+import { HAM_KINDS, type Cat, type HamKind, type XY } from './contract';
 import { QueueRun, type QueueItem, type Tally } from './hamster';
 import { computeLinks } from './links';
-import { partRuleError, validCommon } from './parts';
+import { isJunctionPart, PART_NAMES, partRuleError, validCommon, WARP_PAIRS, warpCount } from './parts';
 import { totalPrice, type Fixed } from './price';
 import { srsPiece } from './srs';
 import { Stack } from './stack';
@@ -19,7 +21,7 @@ import { binCount, E, N, S, SWITCH_STATES, W, type Part, type PartType, type Sid
 
 export type ColorName = 'red' | 'blue';
 export type SideName = 'N' | 'E' | 'S' | 'W';
-export const PART_TYPES: readonly PartType[] = ['sensor', 'gear', 'motor', 'switch', 'plug'];
+export const PART_TYPES: readonly PartType[] = ['sensor', 'gear', 'motor', 'switch', 'plug', 'tramp', 'cannon', 'warp', 'sorter'];
 
 export interface LevelMino {
   id: string;
@@ -31,12 +33,14 @@ export interface LevelPart {
   x: number;
   y: number;
   type: PartType;
-  /** motor */
-  dir?: 'cw' | 'ccw';
-  /** switch: 공통 갈래 */
+  /** motor: cw·ccw, tramp: left·right */
+  dir?: 'cw' | 'ccw' | 'left' | 'right';
+  /** switch·sorter: 공통 갈래 */
   common?: SideName;
-  /** switch: 시작 상태 */
+  /** switch·sorter: 시작 상태 */
   start?: SwitchState;
+  /** warp: 짝 번호 */
+  pair?: number;
 }
 export interface Layout {
   /** 떨어뜨리는 순서 (고정 미노는 순서 무관, 중력 검사 없음) */
@@ -54,14 +58,29 @@ export interface Level {
   mechanic: string;
   w: number;
   h: number;
-  queue: { color: ColorName; inject: 'left' | 'right' }[];
+  /** kind 생략 = normal */
+  queue: { color: ColorName; inject: 'left' | 'right'; kind?: HamKind }[];
   /** 통마다 하나 (길이 = 통 개수) */
   bins: BinGoal[];
   allowed: { minos: string[]; parts: PartType[] };
+  /** v2 레벨은 예산이 없다 → NO_BUDGET */
   budget: number;
+  /** v2: 해바라기씨 (정확히 3개) */
+  seeds?: XY[];
+  /** v2: 고양이. 생략 = 없음 */
+  cats?: Cat[];
+  /** v2: 종류(미노 id·부품)별 개수 제한. 적히지 않은 종류는 무제한 */
+  supply?: Record<string, number>;
+  /** v2: 왕관 기준 = 참조 풀이의 블록+부품 개수 */
+  par?: number;
   fixed?: Layout;
   solution?: Layout;
+  /** v2: 처음 나오는 요소 (안내용) */
+  intro?: string;
 }
+
+/** budget 을 적지 않은 레벨의 예산 */
+export const NO_BUDGET = 1_000_000;
 
 export const BUDGET_MARGIN_PERCENT = 100;
 /** 예산 = 참조 풀이 가격 × 2 (올림) */
@@ -117,7 +136,15 @@ function parsePart(v: unknown, what: string): LevelPart {
     if (o.dir !== 'cw' && o.dir !== 'ccw') fail(`${what}.dir 는 "cw" 또는 "ccw"`);
     p.dir = o.dir;
   }
-  if (type === 'switch') {
+  if (type === 'tramp') {
+    if (o.dir !== 'left' && o.dir !== 'right') fail(`${what}.dir 는 "left" 또는 "right"`);
+    p.dir = o.dir;
+  }
+  if (type === 'warp') {
+    if (!WARP_PAIRS.includes(o.pair as number)) fail(`${what}.pair 는 0 또는 1`);
+    p.pair = o.pair as number;
+  }
+  if (isJunctionPart(type)) {
     if (typeof o.common !== 'string' || !(o.common in SIDE_OF)) fail(`${what}.common 는 "N" "E" "S" "W" 중 하나`);
     p.common = o.common as SideName;
     const st = o.start ?? 'A';
@@ -132,6 +159,34 @@ function parseLayout(v: unknown, what: string): Layout {
     minos: arr(o.minos ?? [], `${what}.minos`).map((m, i) => parseMino(m, `${what}.minos[${i}]`)),
     parts: arr(o.parts ?? [], `${what}.parts`).map((p, i) => parsePart(p, `${what}.parts[${i}]`)),
   };
+}
+
+const SEED_COUNT = 3;
+function parseSeeds(v: unknown, w: number, h: number): XY[] {
+  const seeds = arr(v, 'seeds').map((s, i) => {
+    const o = obj(s, `seeds[${i}]`);
+    const p = { x: int(o.x, `seeds[${i}].x`), y: int(o.y, `seeds[${i}].y`) };
+    if (p.x >= w || p.y >= h) fail(`seeds[${i}] 가 판 밖이다`);
+    return p;
+  });
+  if (seeds.length !== SEED_COUNT) fail(`seeds 는 정확히 ${SEED_COUNT}개`);
+  if (new Set(seeds.map((s) => s.y * w + s.x)).size !== seeds.length) fail('seeds 가 겹친다');
+  return seeds;
+}
+function parseCats(v: unknown, w: number, h: number): Cat[] {
+  const taken = new Set<number>();
+  return arr(v, 'cats').map((c, i) => {
+    const o = obj(c, `cats[${i}]`);
+    const x = int(o.x, `cats[${i}].x`);
+    const y = int(o.y, `cats[${i}].y`);
+    if (x + 1 >= w || y >= h) fail(`cats[${i}] 가 판 밖이다 (가로 2칸)`);
+    if (o.look !== 'left' && o.look !== 'right' && o.look !== 'both') fail(`cats[${i}].look 는 "left" "right" "both" 중 하나`);
+    for (const k of [y * w + x, y * w + x + 1]) {
+      if (taken.has(k)) fail(`cats[${i}] 가 다른 고양이와 겹친다`);
+      taken.add(k);
+    }
+    return { x, y, look: o.look };
+  });
 }
 
 /** JSON 문자열 또는 이미 파싱된 값 → 검증된 Level. 틀리면 이유와 함께 throw */
@@ -151,7 +206,12 @@ export function parseLevel(input: string | unknown): Level {
     const qo = obj(q, `queue[${i}]`);
     if (qo.color !== 'red' && qo.color !== 'blue') fail(`queue[${i}].color 는 "red" 또는 "blue"`);
     if (qo.inject !== 'left' && qo.inject !== 'right') fail(`queue[${i}].inject 는 "left" 또는 "right"`);
-    return { color: qo.color as ColorName, inject: qo.inject as 'left' | 'right' };
+    const item: Level['queue'][number] = { color: qo.color, inject: qo.inject };
+    if (qo.kind !== undefined) {
+      if (!HAM_KINDS.includes(qo.kind as HamKind)) fail(`queue[${i}].kind 알 수 없음: ${String(qo.kind)}`);
+      item.kind = qo.kind as HamKind;
+    }
+    return item;
   });
   if (queue.length === 0) fail('queue 가 비어 있다');
   const bins = arr(o.bins, 'bins').map((b, i) => {
@@ -177,10 +237,16 @@ export function parseLevel(input: string | unknown): Level {
     queue,
     bins,
     allowed,
-    budget: int(o.budget, 'budget'),
+    budget: o.budget === undefined ? NO_BUDGET : int(o.budget, 'budget'),
   };
+  if (o.seeds !== undefined) level.seeds = parseSeeds(o.seeds, w, h);
+  if (o.cats !== undefined) level.cats = parseCats(o.cats, w, h);
+  if (o.supply !== undefined)
+    level.supply = Object.fromEntries(Object.entries(obj(o.supply, 'supply')).map(([k, n]) => [k, int(n, `supply.${k}`)]));
+  if (o.par !== undefined) level.par = int(o.par, 'par');
   if (o.fixed !== undefined) level.fixed = parseLayout(o.fixed, 'fixed');
   if (o.solution !== undefined) level.solution = parseLayout(o.solution, 'solution');
+  if (o.intro !== undefined) level.intro = str(o.intro, 'intro');
   return level;
 }
 
@@ -194,11 +260,21 @@ export function serializeLevel(level: Level): string {
     h: level.h,
     queue: level.queue,
     bins: level.bins,
+    seeds: level.seeds,
+    cats: level.cats,
     allowed: level.allowed,
+    supply: level.supply,
+    par: level.par,
     budget: level.budget,
   };
+  // undefined 인 필드는 JSON 에 나오지 않는다
+  if (level.budget === NO_BUDGET) {
+    delete out.budget;
+    if (!level.mechanic) delete out.mechanic;
+  }
   if (level.fixed) out.fixed = level.fixed;
   if (level.solution) out.solution = level.solution;
+  if (level.intro !== undefined) out.intro = level.intro;
   return compactJson(out) + '\n';
 }
 
@@ -214,7 +290,9 @@ function compactJson(v: unknown): string {
 export function toPart(lp: LevelPart, board: Board): Part {
   const p: Part = { type: lp.type };
   if (lp.type === 'motor') p.dir = lp.dir === 'ccw' ? -1 : 1;
-  if (lp.type === 'switch') {
+  if (lp.type === 'tramp') p.dir = lp.dir === 'left' ? -1 : 1;
+  if (lp.type === 'warp') p.pair = lp.pair ?? 0;
+  if (isJunctionPart(lp.type)) {
     p.arms = computeLinks(board).link[board.idx(lp.x, lp.y)]!;
     p.common = SIDE_OF[lp.common!];
     p.start = lp.start ?? 'A';
@@ -224,7 +302,9 @@ export function toPart(lp: LevelPart, board: Board): Part {
 export function fromPart(x: number, y: number, p: Part): LevelPart {
   const lp: LevelPart = { x, y, type: p.type };
   if (p.type === 'motor') lp.dir = p.dir === -1 ? 'ccw' : 'cw';
-  if (p.type === 'switch') {
+  if (p.type === 'tramp') lp.dir = p.dir === -1 ? 'left' : 'right';
+  if (p.type === 'warp') lp.pair = p.pair ?? 0;
+  if (isJunctionPart(p.type)) {
     lp.common = sideName(p.common!);
     lp.start = p.start ?? 'A';
   }
@@ -236,19 +316,20 @@ export function placeLevelPart(board: Board, lp: LevelPart): string | null {
   const err = partRuleError(board, lp.x, lp.y, lp.type);
   if (err) return `(${lp.x},${lp.y}) ${err}`;
   const p = toPart(lp, board);
-  if (p.type === 'switch') {
+  if (p.type === 'warp' && warpCount(board, p.pair!) >= 2) return `(${lp.x},${lp.y}) 짝 ${p.pair} 의 굴은 이미 둘이다`;
+  if (isJunctionPart(p.type)) {
     if (!validCommon(p.arms!, p.common!))
-      return `(${lp.x},${lp.y}) 스위치 공통 갈래 ${lp.common} 는 쓸 수 없다 (양옆 직각 갈래가 둘 다 있어야 한다)`;
+      return `(${lp.x},${lp.y}) ${PART_NAMES[p.type]} 공통 갈래 ${lp.common} 는 쓸 수 없다 (양옆 직각 갈래가 둘 다 있어야 한다)`;
   }
   board.parts.set(board.idx(lp.x, lp.y), p);
   return null;
 }
 
-/** 스위치가 놓인 분기점의 갈래가 바뀌었으면 이유 */
+/** 스위치·색깔 문이 놓인 분기점의 갈래가 바뀌었으면 이유 */
 export function brokenSwitch(board: Board): string | null {
   const links = computeLinks(board);
   for (const [i, p] of board.parts)
-    if (p.type === 'switch' && links.link[i] !== p.arms) return '스위치가 놓인 분기점의 갈래가 바뀐다';
+    if (isJunctionPart(p.type) && links.link[i] !== p.arms) return `${PART_NAMES[p.type]}${p.type === 'switch' ? '가' : '이'} 놓인 분기점의 갈래가 바뀐다`;
   return null;
 }
 
@@ -261,9 +342,10 @@ export interface Built {
   fixed: Fixed;
 }
 
-/** 고정 미노·부품만 놓인 판 */
+/** 고정 미노·부품만 놓인 판. 고양이 칸은 막아 둔다 */
 export function buildFixed(level: Level, defs: MinoDef[] = MINOS): Built {
   const board = new Board(level.w, level.h);
+  for (const c of level.cats ?? []) for (const x of [c.x, c.x + 1]) board.blocked.add(board.idx(x, c.y));
   const fixed: Fixed = { minos: new Set(), parts: new Set() };
   for (const m of level.fixed?.minos ?? []) {
     const p = board.placeCells(m.id, m.r, srsCells(m.id, m.r, defs), m.x, m.y);

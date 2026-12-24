@@ -1,11 +1,12 @@
 /**
  * 부품 배치 규칙. 순수 로직.
  *  센서 = 아무 미노 칸, 기어 = 아무 미노 칸, 모터 = 빈칸만,
- *  스위치 = 3·4갈래 분기점만, 마개 = 튜브 경로 끝 칸만. 한 칸에 부품 하나.
+ *  스위치·색깔 문 = 3·4갈래 분기점만, 마개·굴 = 튜브 경로 끝 칸만, 트램폴린 = 빈칸만,
+ *  대포 = 직진 출구가 옆(E/W)인 튜브 끝 칸만. 한 칸에 부품 하나.
  */
 import type { Board } from './board';
 import { computeLinks, degree, type Links } from './links';
-import { rotateSides, SIDE_LIST, SWITCH_STATES, type Part, type PartType, type Sides, type SwitchState } from './types';
+import { E, rotateSides, SIDE_LIST, SWITCH_STATES, type Part, type PartType, type Sides, type SwitchState, W } from './types';
 
 export const PART_NAMES: Record<PartType, string> = {
   sensor: '센서',
@@ -13,7 +14,25 @@ export const PART_NAMES: Record<PartType, string> = {
   motor: '모터',
   switch: '스위치',
   plug: '마개',
+  tramp: '트램폴린',
+  cannon: '대포',
+  warp: '굴',
+  sorter: '색깔 문',
 };
+
+/** 분기점의 갈래(common·arms·start)를 쓰는 부품인가 */
+export function isJunctionPart(type: PartType): boolean {
+  return type === 'switch' || type === 'sorter';
+}
+
+/** 굴은 짝 0·1 두 쌍까지 */
+export const WARP_PAIRS: readonly number[] = [0, 1];
+/** 판에 놓인 그 짝 번호의 굴 개수 */
+export function warpCount(board: Board, pair: number): number {
+  let n = 0;
+  for (const p of board.parts.values()) if (p.type === 'warp' && p.pair === pair) n++;
+  return n;
+}
 
 /** 놓을 수 없으면 이유, 놓을 수 있으면 null */
 export function partRuleError(board: Board, x: number, y: number, type: PartType, links: Links = computeLinks(board)): string | null {
@@ -32,6 +51,14 @@ export function partRuleError(board: Board, x: number, y: number, type: PartType
       return c.kind === 'tube' && c.end ? null : '마개는 튜브 경로의 끝 칸에만 놓을 수 있다';
     case 'switch':
       return c.kind === 'tube' && degree(links, i) >= 3 ? null : '스위치는 3·4갈래 분기점에만 놓을 수 있다';
+    case 'sorter':
+      return c.kind === 'tube' && degree(links, i) >= 3 ? null : '색깔 문은 3·4갈래 분기점에만 놓을 수 있다';
+    case 'tramp':
+      return c.kind === 'empty' ? null : '트램폴린은 튜브가 아닌 빈칸에만 놓을 수 있다';
+    case 'cannon':
+      return c.kind === 'tube' && c.end && (c.inner & (E | W)) !== 0 ? null : '대포는 옆으로 열리는 튜브 끝에만 놓을 수 있다';
+    case 'warp':
+      return c.kind === 'tube' && c.end ? null : '굴은 튜브 경로의 끝 칸에만 놓을 수 있다';
   }
 }
 
