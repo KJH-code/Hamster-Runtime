@@ -169,7 +169,7 @@ def hopper_(on):
 def hat_(h,e):
     H=lambda z=.80,tilt=.10,x=0:empty((x,0,z),1,(tilt,0,0),e);knit=lambda n,c:M_(n,c,.9,sheen=.6,bump=(9,1.,.4));dome=lambda R,h_,n=10:[(R*math.cos(t),h_*math.sin(t)) for t in np.linspace(0,np.pi/2-.001,n)]
     if h=='cap':
-        g=H(.74);c=M_('capm','#5f9c93',.7,sheen=.3);lathe([(.60,-.04),(.61,.02)]+dome(.61,.44)[1:],c,g);sph((0,0,.45),(.06,.06,.035),CREAM(),g,seg=20)
+        g=H(.70);g.scale=(1.24,1.20,1.05);c=M_('capm','#5f9c93',.7,sheen=.3);lathe([(.60,-.04),(.61,.02)]+dome(.61,.44)[1:],c,g);sph((0,0,.45),(.06,.06,.035),CREAM(),g,seg=20)
         V=[];n=28;U=np.linspace(0,np.pi,n)
         for k,(r1,z) in enumerate(((.55,.03),(.80,.02),(.98,-.03),(1.10,-.09))):
             for t in U:V.append((r1*.62*math.cos(t) if k else .58*math.cos(t),-(.12+(r1-.50)*1.35*math.sin(t)+.42*math.sin(t)),z-.05*abs(math.cos(t))**2))
@@ -178,7 +178,7 @@ def hat_(h,e):
     elif h=='beanie':
         g=H(.70);R=lambda q,t:(q[0]*(1+.022*math.cos(26*t)),q[1]*(1+.022*math.cos(26*t)),q[2]);lathe(dome(.64,.58,14),knit('bn','#8a78b8'),g,fn=R,seg=208);lathe([(.62,-.06),(.70,-.04),(.725,.05),(.70,.15),(.62,.17)],knit('bn2','#e6d9be'),g,fn=R,seg=208);n=2600;d=unit(rng.normal(size=(n,3)));sph((0,0,.64),.13,M_('pom','#e6d9be',.9),g);hair(d*.12+np.array([0,0,.64]),unit(d+rng.normal(size=(n,3))*.25),.07+.05*rng.random(n),.012,np.array(lin('#ece0c6')[:3])*(.75+.4*rng.random(n))[:,None],fur,g,.05)
     elif h=='straw':
-        g=H(.80,.20);m=M_('st','#efd9a4',.8,bump=(16,1.,.6));lathe([(.50,.0),(.52,.10),(.50,.30),(.44,.37),(.25,.41),(.001,.42)],m,g);lathe([(.45,.03),(.70,.015),(.95,-.02),(1.04,-.01),(1.05,.015),(1.03,.03),(.95,.02),(.70,.055),(.45,.07)],m,g,fn=lambda q,t:(q[0],q[1],q[2]+.035*math.sin(3*t)*(np.hypot(q[0],q[1])>.8)));lathe([(.525,.04),(.540,.06),(.538,.16),(.520,.18)],M_('stb','#8a6a9c',.6),g)
+        g=H(.875,.10);m=M_('st','#efd9a4',.8,bump=(16,.35,.6));lathe([(.62,.0),(.63,.10),(.60,.30),(.53,.37),(.30,.41),(.001,.42)],m,g);lathe([(.55,.03),(.78,.015),(1.0,-.02),(1.09,-.01),(1.10,.015),(1.08,.03),(1.0,.02),(.78,.055),(.55,.07)],m,g,fn=lambda q,t:(q[0],q[1],q[2]+.035*math.sin(3*t)*(np.hypot(q[0],q[1])>.8)));lathe([(.635,.04),(.652,.06),(.648,.16),(.625,.18)],M_('stb','#8a6a9c',.6),g)
     elif h=='chef':
         g=H(.76);m=M_('chf','#f1eee8',.8,sheen=.3,sss=.1);lathe([(.50,-.05),(.53,-.03),(.53,.26),(.50,.29)],m,g)
         for i in range(8):a=i*np.pi/4;sph((.36*math.cos(a),.36*math.sin(a),.46),(.27,.27,.23),m,g,seg=32)
@@ -192,12 +192,12 @@ def hat_(h,e):
         for i in range(n):a,b=i/n,(i+1)/n;lathe([(.42*(1-a)+.01,.92*a),(.42*(1-b)+.01,.92*b)],c1 if i%2 else c2,g,seg=48)
         k=1800;d=unit(rng.normal(size=(k,3)));sph((0,0,.95),.09,M_('pp','#d98a8a',.9),g);hair(d*.08+np.array([0,0,.95]),d,.07+.03*rng.random(k),.012,np.array(lin('#dd9090')[:3])*(.75+.4*rng.random(k))[:,None],fur,g,.05)
     elif h=='wizard':
-        g=H(.80,.10);m=M_('wz','#564a86',.75,sheen=.5);pr=[(.90,-.015),(.92,.0),(.90,.02),(.52,.06),(.47,.12),(.36,.42),(.24,.74),(.12,1.02),(.05,1.18),(.001,1.22)];lathe(pr,m,g,fn=lambda q,t:(q[0]+.20*max(0,q[2]-.45)**1.6,q[1],q[2]+.03*math.sin(2*t)*(np.hypot(q[0],q[1])>.6)));lathe([(.500,.07),(.520,.09),(.490,.17),(.470,.18)],GOLD(),g)
+        g=H(.885,.09);m=M_('wz','#564a86',.75,sheen=.5);pr=[(1.0,-.015),(1.02,.0),(1.0,.02),(.64,.06),(.58,.12),(.42,.42),(.26,.74),(.12,1.02),(.05,1.18),(.001,1.22)];lathe(pr,m,g,fn=lambda q,t:(q[0]+.20*max(0,q[2]-.45)**1.6,q[1],q[2]+.03*math.sin(2*t)*(np.hypot(q[0],q[1])>.6)));lathe([(.610,.07),(.635,.09),(.595,.17),(.570,.18)],GOLD(),g)
         for x,z,s in ((-.12,.42,.085),(.13,.66,.065),(.16,.32,.05)):
-            r=np.interp(z,[.12,.42,.74,1.02],[.47,.36,.24,.12]);st=[(x+(s if i%2==0 else s*.45)*math.sin(i*np.pi/5),-math.sqrt(max(.01,r*r-x*x))-.02,z+(s if i%2==0 else s*.45)*math.cos(i*np.pi/5)) for i in range(10)];o=P(obj('st',st,[tuple(range(10))],M_('star','#ead28a',.4,emit=.15)),g);s_=o.modifiers.new('s','SOLIDIFY');s_.thickness=.03;s_.offset=0
+            r=np.interp(z,[.12,.42,.74,1.02],[.58,.42,.26,.12]);st=[(x+(s if i%2==0 else s*.45)*math.sin(i*np.pi/5),-math.sqrt(max(.01,r*r-x*x))-.02,z+(s if i%2==0 else s*.45)*math.cos(i*np.pi/5)) for i in range(10)];o=P(obj('st',st,[tuple(range(10))],M_('star','#ead28a',.4,emit=.15)),g);s_=o.modifiers.new('s','SOLIDIFY');s_.thickness=.03;s_.offset=0
     elif h=='headphones':
-        c=M_('hp1','#d9857a',.4,coat=.5);k=M_('hp2','#4d5268',.5,coat=.3);a=np.linspace(-.02*np.pi,1.02*np.pi,60);Q=np.stack([1.10*np.cos(a),np.full(60,-.16),.10+1.0*np.sin(a)],1);V,F=sweep(Q,.055,16,up=(0,1,0),ry=.10,cap=True);P(obj('bd',V,F,k,True),e);Q2=Q[16:44]*np.array([1.035,1,1.035]);V,F=sweep(Q2,.045,14,up=(0,1,0),ry=.105,cap=True);P(obj('bd2',V,F,c,True),e)
-        for q in (-1,1):g=empty((q*1.08,-.16,.10),1,(0,q*np.pi/2,0),e);lathe([(.001,.16),(.17,.155),(.23,.12),(.25,.04),(.25,-.02)],c,g);lathe([(.25,-.02),(.29,-.04),(.29,-.12),(.24,-.16),(.001,-.16)],k,g)
+        c=M_('hp1','#d9857a',.4,coat=.5);k=M_('hp2','#4d5268',.5,coat=.3);a=np.linspace(-.02*np.pi,1.02*np.pi,60);Q=np.stack([1.06*np.cos(a),np.full(60,-.16),.10+1.0*np.sin(a)],1);V,F=sweep(Q,.055,16,up=(0,1,0),ry=.10,cap=True);P(obj('bd',V,F,k,True),e);Q2=Q[16:44]*np.array([1.035,1,1.035]);V,F=sweep(Q2,.045,14,up=(0,1,0),ry=.105,cap=True);P(obj('bd2',V,F,c,True),e)
+        for q in (-1,1):g=empty((q*1.03,-.16,.10),1,(0,q*np.pi/2,0),e);lathe([(.001,.16),(.17,.155),(.23,.12),(.25,.04),(.25,-.02)],c,g);lathe([(.25,-.02),(.29,-.04),(.29,-.12),(.24,-.16),(.001,-.16)],k,g)
     elif h=='acorn':
         g=H(.72);m=M_('ac','#8d6542',.75);lathe([(.55,-.05),(.66,-.03),(.68,.03),(.66,.10)]+[(.66*math.cos(t),.10+.36*math.sin(t)) for t in np.linspace(.1,np.pi/2-.001,9)],m,g)
         for i in range(7):
@@ -208,16 +208,16 @@ def hat_(h,e):
 def title_():
     import cv2
     from PIL import Image,ImageDraw,ImageFont
-    iv=mat('title',lin('#f7e8c8'),.34,coat=.5,sss=.08);br=mat('tb',lin('#c97745'),.42,coat=.4);dk=mat('td',lin('#3a241e'),.6);e=empty((0,0,0),1,(0,-.05,0))
+    iv=mat('title',lin('#fff0d0'),.34,coat=.5,emit=.16);br=mat('tb',lin('#c97745'),.42,coat=.4);dk=mat('td',lin('#3a241e'),.6);e=empty((0,0,0),1,(0,-.05,0))
     def layer(txt,dil,m,ex,bv,px=420,size=2.24):
         f=ImageFont.truetype(HERE+'/Jua.ttf',px);W=int(f.getlength(txt))+400;im=Image.new('L',(W,px*2),0);ImageDraw.Draw(im).text((200,200),txt,fill=255,font=f);k=np.array(im);u=size/px;d=int(dil/u)
         if d>0:
-            k=cv2.dilate(k,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*d+1,2*d+1)));q=int(.05/u);k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*q+1,2*q+1)))
+            k=cv2.dilate(k,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*d+1,2*d+1)));q=int((.05 if dil<.2 else .26)/u);k=cv2.morphologyEx(k,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*q+1,2*q+1)))
         cs,_=cv2.findContours((k>127).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE);c=bpy.data.curves.new('t','CURVE');c.dimensions='2D';c.fill_mode='BOTH';c.extrude=ex;c.bevel_depth=bv;c.bevel_resolution=5;c.materials.append(m)
         for p in cs:
             p=p[:,0].astype(float)
             if len(p)<40:continue
             n=len(p);fr=np.fft.fftfreq(n);g=np.exp(-2*(np.pi*fr*4.5)**2);p=np.stack([np.fft.ifft(np.fft.fft(p[:,i])*g).real for i in (0,1)],1)[::4];sp=c.splines.new('POLY');sp.points.add(len(p)-1);sp.points.foreach_set('co',np.c_[(p[:,0]-200)*u,-(p[:,1]-200)*u,np.zeros(len(p)),np.ones(len(p))].ravel());sp.use_cyclic_u=True
         o=bpy.data.objects.new('t',c);col.objects.link(o);o.parent=e;return o
-    for tx,x,z in (('Hamster',.35,-.35),('Runtime',.42,-2.03)):
-        for m,dil,yy,ex,bv in ((iv,0,-.24,.08,.045),(br,.115,.03,.09,.05),(dk,.21,.27,.05,.03)):o=layer(tx,dil,m,ex,bv);o.location=(x,yy,z);o.rotation_euler=(np.pi/2,0,0)
+    for tx,x,z in (('Hamster',.35,-.35),('Runtime',.42,-2.12)):
+        for m,dil,yy,ex,bv in ((iv,0,-.24,.08,.045),(br,.115,.03,.09,.05),(dk,.21,.27,.05,.03)):o=layer(tx,dil,m,ex,bv);o.location=(x,yy-(.04 if tx[0]=='R' else 0),z);o.rotation_euler=(np.pi/2,0,0)

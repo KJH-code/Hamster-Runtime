@@ -187,7 +187,7 @@ def ham2(kind='normal',sc=0,pose='idle',nh=9000,thick=1.35,s=None,extra=None):
         w=dr*q;g=empty((q*(.62+.10*dr),.02,.80-.16*dr),1,(.15,q*.32+w*.9,q*-.35),e);sph((0,0,0),(.29,.13,.29),earm,g);sph((q*-.005,-.10,0),(.19,.075,.19),pink,g)
     # 코·입
     sph(on(0,.155,.035),(.085,.055,.06),pink,e)
-    mo={'fall':'open','happy0':'open','happy1':'open','cheer':'open','dizzy':'tongue','scared':'wave','wow':'o','think':'flat'}.get(pose,'run' if run else 'w')
+    mo={'fall':'open','happy0':'open','happy1':'open','cheer':'open','dizzy':'tongue','scared':'wave','wow':'o'}.get(pose,'run' if run else 'w')
     if mo in('open','run'):
         p=on(0,-.02,.0);z=1.25 if mo=='open' else .85;sph(p,(.155*z,.06,.125*z),mouth,e);sph(p+np.array([0,-.035,-.065*z]),(.095*z,.04,.05*z),pink,e);hole.append((0,-.02,.17*z))
         for q in (-1,1):sph(p+np.array([q*.032,-.052,.085*z]),(.031,.018,.045),tooth,e,seg=16)

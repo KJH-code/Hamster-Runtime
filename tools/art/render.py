@@ -72,16 +72,16 @@ def hatjob(h,v,**k):
     hat_(h,e)
 for h in HATL:
     for v in ('run','front'):job(f'hat/{h}/{v}',lambda h=h,v=v:hatjob(h,v),(-.8,-.5,.8,1.))
-# 옷장용: 같은 구도를 한 칸 512px 로. 가까이 보이므로 털을 더 촘촘하고 가늘게
-DR=dict(nh=34000,thick=.85)
-job('dress/ham',lambda:ham2('normal',0,'idle',**DR),(-.55,-.5,.55,.5),px=512,off=(0,0),spp=32)
-for h in HATL:job(f'dress/hat/{h}',lambda h=h:hatjob(h,'front',**DR),(-.55,-.2,.55,.95),px=512,off=(0,0),spp=32)
+# 옷장용: 같은 구도를 4배 크기로(한 칸 512px). 가까이 보이므로 털을 더 촘촘하고 가늘게
+DR=dict(nh=34000,thick=.85,s=KIND['normal']['s']*4)
+job('dress/ham',lambda:ham2('normal',0,'idle',**DR),(-2.2,-2,2.2,2),off=(0,0),spp=32)
+for h in HATL:job(f'dress/hat/{h}',lambda h=h:hatjob(h,'front',**DR),(-2.6,-.8,2.6,3.8),off=(0,0),spp=32)
 job('house/body',house_,(-.1,-2.1,2.1,.1),off=(1,-1),spp=24)
 for c in ('none','red','blue','mix'):job(f'house/roof/{c}',lambda c=c:roof_(c),(-.1,-1.,2.1,.1),off=(1,-1))
 job('frame/post',lambda:frame_('post'),(-.02,-16,.60,0),off=(.3,-8),far=8.,spp=40);job('frame/bar',lambda:frame_('bar'),(-.02,-.60,14.02,.02),off=(7,-.3),far=8.,spp=40);job('frame/shelf',lambda:frame_('shelf'),(0,-.11,14,.02),off=(7,0),far=8.,spp=40)
 job('hopper/on',lambda:hopper_(1),(-.2,-1.1,1.2,.1));job('hopper/off',lambda:hopper_(0),(-.2,-1.1,1.2,.1))
 for p in ('cheer','think','wow','sleep'):job(f'big/{p}',lambda p=p:ham2('normal',0,p,nh=60000,thick=.95,s=2.13),(-3.2,-2.7,3.2,2.9),height=640,anchor0=True,spp=40)
-job('title',title_,(-.3,-3.4,9.6,2.2),off=(4,-.5),anchor0=True,far=1.6,spp=40)
+job('title',title_,(-.4,-5.2,9.8,2.2),off=(4,-1.5),anchor0=True,far=1.6,spp=40)
 for i in (0,1):n='on' if i else 'off';job(f'crown/{n}',lambda i=i:crownicon_(i),(-.1,-.9,.9,.2),anchor0=True);job(f'seedicon/{n}',lambda i=i:seedicon_(i),(-.1,-.9,.9,.2),anchor0=True)
 def render(name):
     global rng
