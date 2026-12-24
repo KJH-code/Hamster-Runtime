@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>아틀라스 확인 장면</title>
+<!-- npm run dev 뒤 /tools/art/scene.html?room=den&skin=wood&cell=62 . 실제 아틀라스만으로 docs/v2-mock.png 의 판을 다시 그린다 -->
+<style>body{margin:0;background:#222}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { loadAtlas } from '/src/art/atlas.ts';
+import { art, roomUrl } from '/src/art/names.ts';
+const q = new URLSearchParams(location.search), room = q.get('room') ?? 'den', skin = q.get('skin') ?? 'wood', C = +(q.get('cell') ?? 62), k = C / 128;
+const cv = document.getElementById('c'), W = (cv.width = +(q.get('w') ?? 1600)), H = (cv.height = +(q.get('h') ?? 900)), g = cv.getContext('2d');
+g.imageSmoothingQuality = 'high';
+const a = await loadAtlas('/art'); await a.need(skin);
+const bg = new Image(); bg.src = '/' + roomUrl(room); await bg.decode();
+const s = Math.max(W / 2048, H / 1152); g.drawImage(bg, (W - 2048 * s) / 2, (H - 1152 * s) / 2, 2048 * s, 1152 * s);
+// 판: 8×11 칸 (0~10 줄) + 집 2칸
+const X = Math.round(W / 2 - 4 * C), Y = Math.round(H / 2 - 6.6 * C), D = (n, x, y, o) => a.draw(g, n, X + x * C, Y + y * C, o?.s ? o.s * k : k, o);
+g.fillStyle = 'rgba(24,30,52,.55)'; g.fillRect(X - 4, Y - 0.4 * C, 8 * C + 8, 13.4 * C);
+const shadow = (on) => { g.shadowColor = on ? 'rgba(8,12,28,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; g.shadowOffsetX = on ? 7 : 0; g.shadowOffsetY = on ? 9 : 0; };
+const HAT = q.get('hat');
+const blocks = [['T', 0, 2, 0.4], ['J', 0, 5, 3, 1], ['L', 1, 0, 5], ['I', 0, 2, 7], ['J', 2, 0, 8], ['O', 0, 0, 9], ['Z', 0, 3, 8], ['T', 0, 2, 9], ['L', 0, 5, 9]];
+shadow(true);
+D(art.fixed('O', 0), 2, 5); // 고양이 받침
+for (const [l, r, x, y, m] of blocks) D(l === 'J' && m ? art.block(skin, 'L', 0) : art.block(skin, l, r), x, y);
+shadow(false);
+// 튜브: [칸 x, y, 마스크]
+const tubes = [[0, 5, 5], [0, 6, 5], [0, 7, 3], [1, 7, 10], [2, 7, 10], [3, 7, 10], [4, 7, 10], [5, 7, 10], [5, 4, 10], [6, 4, 10], [7, 4, 9], [7, 3, 5]];
+for (const [x, y, m] of tubes) D(art.tubeBack(m), x, y);
+D(art.sensor(false), 3, 7);
+D(art.ham('normal', 0, 'run2'), 4.4, 7.5); D(art.ham('normal', 1, 'peek'), 0.5, 5.9); D(art.ham('normal', 1, 'run0'), 6.2, 4.5, { flip: true });
+for (const [x, y, m] of tubes) D(art.tubeFront(m), x, y);
+D(art.ring('h'), 2, 7.5); D(art.ring('v'), 0.5, 7); D(art.open('N'), 0.5, 5); D(art.open('N'), 7.5, 3); D(art.open('E'), 6, 7.5); D(art.warp(0, 'W'), 5, 4);
+D(art.gear(0), 1, 8); D(art.gear(4), 2, 8); D(art.motor(1, 0), 3, 8); D(art.gear(0), 2, 9);
+D(art.tramp(0), 6, 9); D(art.ham('normal', 0, 'fall'), 6.45, 8.45); D(art.cat('sit'), 2, 4);
+D(art.seed(), 0, 2.9); D(art.seed(), 4, 1.9); D(art.seed(), 6, 5.4);
+if (HAT) { D(art.hat(HAT, 'run'), 4.4, 7.5); D(art.hat(HAT, 'front'), 0.5, 5.9); D(art.hat(HAT, 'run'), 6.2, 4.5, { flip: true }); D(art.hat(HAT, 'front'), 6.45, 8.45); }
+// 틀과 집
+const BY = 11; // 판 바닥선
+D(art.frame('shelf'), 0, BY, { crop: [0, 0, 8 * 128, 20] });
+['none', 'red', 'mix', 'blue'].forEach((c, i) => { D(art.house(), i * 2, BY + 0.05); D(art.roof(c), i * 2, BY + 0.05); if (c !== 'none') D(art.ham(i === 2 ? 'big' : 'normal', i === 3 ? 1 : 0, 'happy' + (i % 2)), i * 2 + 1, BY + 1.62); });
+D(art.frame('post'), -0.6, -0.4, { crop: [0, 0, 80, 14 * 128] }); D(art.frame('post'), 8.02, -0.4, { crop: [0, 0, 80, 14 * 128] });
+D(art.frame('bar'), -0.6, BY + 2.02, { crop: [0, -10, 4.6 * 128, 100] }); D(art.frame('bar'), 8.6 - 14, BY + 2.02, { crop: [(14 - 4.6) * 128, -10, 4.7 * 128, 100] });
+document.title = '준비됨';
+</script>
