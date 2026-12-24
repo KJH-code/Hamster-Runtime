@@ -31,6 +31,6 @@ export const RELICS2: readonly Relic[] = [
   { id: 'pouch', name: '볼주머니', desc: '씨앗 하나에 1원 더', seedBonus: 1 },
   { id: 'sunflower', name: '해바라기 화분', desc: '바로 +6원', cash: 6 },
   { id: 'allowance', name: '용돈', desc: '층마다 +2원', stipend: 2 },
-  { id: 'piggy', name: '돼지 저금통', desc: '남은 돈에 이자 20%', interest: 20 },
+  { id: 'piggy', name: '돼지 저금통', desc: '남은 돈에 이자 20% (최대 5원)', interest: 20 },
   { id: 'spare-wheel', name: '여분 쳇바퀴', desc: '목숨 +1', life: 1 },
 ];

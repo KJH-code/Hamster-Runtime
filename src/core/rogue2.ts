@@ -19,6 +19,8 @@ import type { PartType } from './types';
 export { budgetMul, weeklySeed } from './rogue';
 
 export const START_MINOS = ['I-tube', 'L-tube', 'J-tube', 'O-empty'];
+/** 이자 상한. 없으면 층마다 불어나 돈이 뜻을 잃는다 */
+export const INTEREST_CAP = 5;
 export const START_LIVES = 3;
 const MACHINE_PARTS: PartType[] = ['switch', 'sensor', 'motor', 'gear'];
 /** 보상으로 나오는 부품 */
@@ -210,7 +212,7 @@ export function drawRewards(st: RunState): Reward[] {
 export function walletAfter(st: RunState, money: number, spent: number, seeds: number): number {
   const rs = relicsOf(st);
   let wallet = Math.max(0, money - spent) + seeds * (1 + rs.reduce((n, r) => n + (r.seedBonus ?? 0), 0));
-  for (const r of rs) if (r.interest) wallet += Math.ceil((wallet * r.interest) / 100);
+  for (const r of rs) if (r.interest) wallet += Math.min(INTEREST_CAP, Math.ceil((wallet * r.interest) / 100));
   return wallet + rs.reduce((n, r) => n + (r.stipend ?? 0), 0);
 }
 
