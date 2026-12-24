@@ -11,6 +11,7 @@
  * flip·rot 은 칸 단위 그림이면 그 상자의 가운데를 축으로, 나머지는 앵커를 축으로 돈다.
  * 그래서 왼쪽 트램폴린·대포나 돌린 ㄱ자 관도 같은 칸의 (x, y) 를 그대로 넘기면 된다.
  */
+import { artUrl } from './url';
 import { CELL_PX, type AtlasManifest, type Skin } from './names';
 
 export interface DrawOpts {
@@ -58,7 +59,7 @@ async function loadImage(url: string): Promise<HTMLImageElement> {
 /** base = atlas.json 이 있는 폴더 (예: 'art'). 공용 시트와 wood 스킨까지 불러온 뒤 끝난다 */
 export async function loadAtlas(base: string): Promise<Atlas> {
   const root = base.replace(/\/+$/, '');
-  const res = await fetch(`${root}/atlas.json`);
+  const res = await fetch(artUrl(`${root}/atlas.json`));
   if (!res.ok) throw new Error(`atlas.json 을 불러오지 못했다 (${res.status})`);
   const man = (await res.json()) as AtlasManifest;
   const sprites = new Map(Object.entries(man.sprites));
@@ -70,7 +71,7 @@ export async function loadAtlas(base: string): Promise<Atlas> {
   const sheet = (i: number): Promise<void> => {
     const old = pending.get(i);
     if (old) return old;
-    const p = loadImage(`${root}/${man.sheets[i]}`).then((im) => {
+    const p = loadImage(artUrl(`${root}/${man.sheets[i]}`)).then((im) => {
       images[i] = im;
     });
     pending.set(i, p);

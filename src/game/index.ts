@@ -7,6 +7,7 @@ import { insideBoard, poseCells, poseCenter } from '../core/reach';
 import { Session } from '../core/session';
 import type { Part, PartType } from '../core/types';
 import { roomUrl } from '../art/names';
+import { artUrl } from '../art/url';
 import { clearCard, focusMain, type Card } from './clear';
 import type { ClearReport, GameHandle, GameHost, GameSettings, MountGame } from './contract';
 import { canvas, el } from './dom';
@@ -114,7 +115,7 @@ class Game implements GameHandle, PointerHost {
     this.note.hidden = true;
 
     this.box = el('div', `g g-room-${host.look.room}`, this.hud.info, this.hud.tray, this.cv, this.note, this.guide?.el);
-    this.box.style.setProperty('--room', `url("${new URL(roomUrl(host.look.room), document.baseURI).href}")`);
+    this.box.style.setProperty('--room', `url("${new URL(artUrl(roomUrl(host.look.room)), document.baseURI).href}")`);
     this.box.dataset.input = this.input;
     root.replaceChildren(this.box);
     this.lay = computeLayout(1, 2, level.w, level.h);

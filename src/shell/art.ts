@@ -2,6 +2,7 @@
  * 메뉴(DOM)용 그림. 아틀라스(public/art/atlas.json)가 있으면 그것을, 없으면 CSS 모양(.fb)을 보여 준다.
  */
 import { art, roomUrl, type AtlasManifest, type HatId, type Room, type Skin } from '../art/names';
+import { artUrl } from '../art/url';
 import { h } from './dom';
 
 interface Sheet {
@@ -27,13 +28,13 @@ function image(url: string): Promise<Sheet> {
 }
 
 function loadAtlas(): Promise<Atlas | null> {
-  return (atlas ??= fetch('art/atlas.json')
+  return (atlas ??= fetch(artUrl('art/atlas.json'))
     .then((r) => (r.ok ? (r.json() as Promise<AtlasManifest>) : null))
     .then((manifest) => {
       if (!manifest) return null;
       const got = new Map<number, Promise<Sheet>>();
       const sheet = (i: number) => {
-        if (!got.has(i)) got.set(i, image(`art/${manifest.sheets[i]!}`));
+        if (!got.has(i)) got.set(i, image(artUrl(`art/${manifest.sheets[i]!}`)));
         return got.get(i)!;
       };
       return { manifest, sheet };
@@ -129,5 +130,5 @@ export const titlePic = (): HTMLElement =>
 /** 방 배경. 그림이 없으면 방 색 */
 export function paintRoom(el: HTMLElement, room: Room): void {
   el.classList.add('room', `room-${room}`);
-  el.style.setProperty('--room-art', `url("${new URL(roomUrl(room), document.baseURI).href}")`);
+  el.style.setProperty('--room-art', `url("${new URL(artUrl(roomUrl(room)), document.baseURI).href}")`);
 }
