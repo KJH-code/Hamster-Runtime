@@ -25,9 +25,10 @@
   "par": 3,
   "fixed": {
     "minos": [
-      { "id": "J-tube", "r": 2, "x": 5, "y": 3 },
+      { "id": "J-tube", "r": 2, "x": 5, "y": 2 },
       { "id": "O-tube", "r": 2, "x": 3, "y": 7 },
-      { "id": "O-tube", "r": 2, "x": 3, "y": 5 }
+      { "id": "O-tube", "r": 2, "x": 3, "y": 5 },
+      { "id": "O-tube", "r": 2, "x": 3, "y": 3 }
     ],
     "parts": []
   },
@@ -36,7 +37,7 @@
       { "id": "J-tube", "r": 0, "x": 0, "y": 7 }
     ],
     "parts": [
-      { "x": 5, "y": 4, "type": "warp", "pair": 0 },
+      { "x": 5, "y": 3, "type": "warp", "pair": 0 },
       { "x": 4, "y": 8, "type": "warp", "pair": 0 }
     ]
   },

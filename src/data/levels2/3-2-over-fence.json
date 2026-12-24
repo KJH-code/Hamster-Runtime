@@ -27,9 +27,7 @@
     "minos": [
       { "id": "I-tube", "r": 1, "x": 1, "y": 5 }
     ],
-    "parts": [
-      { "x": 3, "y": 5, "type": "plug" }
-    ]
+    "parts": []
   },
   "solution": {
     "minos": [
