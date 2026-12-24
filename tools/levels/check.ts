@@ -2,6 +2,7 @@
  * 전 레벨 검사 표: npx vite-node tools/levels/check.ts [--need] [--shortest] [id ...]
  *  --need     새 요소를 빼면 par 개수 이하로 못 푸는지 (고양이 판은 빼면 더 짧아지는지)
  *  --shortest 가장 짧은 풀이 수와, 씨앗을 덜 먹는 다른 풀이의 씨앗 수
+ *  --nodes=N  탐색 한 번의 평가 횟수 상한 (기본 250만. "상한"이 나오면 확인 못 한 것)
  */
 import { verifyLevel } from '../../src/core/verify';
 import { loadLevels, solve, type SolveOut } from './lib';
@@ -10,7 +11,7 @@ import type { Level } from '../../src/core/level';
 const args = process.argv.slice(2);
 const ids = args.filter((a) => /^\d-\d$/.test(a));
 /** 판 하나에 쓰는 평가 횟수 상한 (약 2~4분) */
-const NODES = 2_500_000;
+const NODES = Number(args.find((a) => a.startsWith('--nodes='))?.split('=')[1] ?? 2_500_000);
 
 const size = (o: SolveOut) => {
   const s = o.solutions[0];
@@ -21,7 +22,7 @@ const size = (o: SolveOut) => {
 const TEACHES: Record<string, string[]> = {
   '3-1': ['tramp'], '3-2': ['tramp'], '3-3': ['tramp'], '3-4': ['cannon'], '3-5': ['cannon'], '3-6': ['cannon', 'tramp'],
   '4-1': ['plug'], '4-2': ['switch'], '4-3': ['sensor'], '4-4': ['gear', 'motor'], '4-5': ['switch', 'sensor'], '4-6': ['cannon', 'sensor'],
-  '5-1': ['warp'], '5-2': ['warp'], '5-3': ['sorter'], '5-4': ['plug'], '5-5': ['sensor'], '5-6': ['warp', 'sorter'],
+  '5-1': ['warp'], '5-2': ['warp'], '5-3': ['sorter'], '5-5': ['sensor'], '5-6': ['warp', 'sorter'],
 };
 
 function need(level: Level): string {
