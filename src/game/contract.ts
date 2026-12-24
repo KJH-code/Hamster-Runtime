@@ -3,7 +3,7 @@
  * 이 파일을 바꿔야 하면 혼자 바꾸지 말고 보고한다.
  */
 import type { HatId, Room, Skin } from '../art/names';
-import type { Level } from '../core/level';
+import type { Layout, Level } from '../core/level';
 
 export interface Look {
   hat: HatId | null;
@@ -26,6 +26,8 @@ export interface ClearReport {
   crown: boolean;
   ms: number;
   hinted: boolean;
+  /** 깬 순간의 배치 (Session.layout()). 레벨 만들기가 풀이로 쓴다 */
+  layout?: Layout;
 }
 export interface GameHost {
   /** 왼쪽 위 작은 글자 ("3장 · 놀이터", "오늘의 퍼즐 · 쉬움") */
