@@ -19,7 +19,7 @@ const args = {
   ham: ['normal', 'tiny', 'big', 'brave'].flatMap((k) => [0, 1].flatMap((c) => N.HAM_POSES.map((p) => [k, c, p]))),
   hat: N.HATS.flatMap((h) => [[h, 'run'], [h, 'front']]), house: [[]], roof: ['none', 'red', 'blue', 'mix'].map((c) => [c]),
   frame: [['post'], ['bar'], ['shelf']], hopper: [[true], [false]], big: ['cheer', 'think', 'wow', 'sleep'].map((p) => [p]),
-  title: [[]], crown: [[true], [false]], seedIcon: [[true], [false]],
+  dressHam: [[]], dressHat: N.HATS.map((h) => [h]), title: [[]], crown: [[true], [false]], seedIcon: [[true], [false]],
 };
 let bad = 0;
 const fail = (m) => (bad++, console.error('X', m));

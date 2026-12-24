@@ -47,7 +47,7 @@ for sk in ('fixed','wood','felt','cookie','ice'):
         for r in range(4):
             cs=cells(l,r);w,h=max(x for x,_ in cs)+1,max(y for _,y in cs)+1;n=f'fixed/{l}/{r}' if sk=='fixed' else f'block/{sk}/{l}/{r}'
             if tuple(cs) in seen:ALIAS[n]=seen[tuple(cs)];continue
-            seen[tuple(cs)]=n;job(n,lambda s=sk,l=l,r=r:piece(s,l,r),(-.06,-h-.06,w+.06,.06),off=(w/2,-h/2),spp=24)
+            seen[tuple(cs)]=n;job(n,lambda s=sk,l=l,r=r:piece(s,l,r),(-.06,-h-.06,w+.06,.06),off=(w/2,-h/2),spp=16)
 for o in 'hv':job(f'ring/{o}',lambda o=o:ring_(o),(-.55,-.55,.55,.55))
 for s in 'NESW':
     job(f'open/{s}',lambda s=s:open_(s),(-.6,-.6,.6,.6));job(f'plug/{s}',lambda s=s:plug_(s),(-.6,-.6,.6,.6))
@@ -66,25 +66,29 @@ for k in KIND:
     for c,n in enumerate(('red','blue')):
         for p in POSES:job(f'ham/{k}/{n}/{p}',lambda k=k,c=c,p=p:ham2(k,c,p),(-1.,-.75,1.,.75))
 HATL=['cap','crown','beanie','straw','chef','flower','party','wizard','headphones','acorn']
-def hatjob(h,v):
-    e=ham2('normal',0,'idle' if v=='front' else 'run0',nh=5000)
+def hatjob(h,v,**k):
+    e=ham2('normal',0,'idle' if v=='front' else 'run0',**(k or dict(nh=5000)))
     for o in bpy.data.objects:o.is_holdout=True
     hat_(h,e)
 for h in HATL:
     for v in ('run','front'):job(f'hat/{h}/{v}',lambda h=h,v=v:hatjob(h,v),(-.8,-.5,.8,1.))
+# 옷장용: 같은 구도를 4배 크기로(한 칸 512px). 가까이 보이므로 털을 더 촘촘하고 가늘게
+DR=dict(nh=34000,thick=.85,s=KIND['normal']['s']*4)
+job('dress/ham',lambda:ham2('normal',0,'idle',**DR),(-2.2,-2,2.2,2),off=(0,0),spp=32)
+for h in HATL:job(f'dress/hat/{h}',lambda h=h:hatjob(h,'front',**DR),(-2.6,-.8,2.6,3.8),off=(0,0),spp=32)
 job('house/body',house_,(-.1,-2.1,2.1,.1),off=(1,-1),spp=24)
 for c in ('none','red','blue','mix'):job(f'house/roof/{c}',lambda c=c:roof_(c),(-.1,-1.,2.1,.1),off=(1,-1))
 job('frame/post',lambda:frame_('post'),(-.02,-16,.60,0),off=(.3,-8),far=8.,spp=40);job('frame/bar',lambda:frame_('bar'),(-.02,-.60,14.02,.02),off=(7,-.3),far=8.,spp=40);job('frame/shelf',lambda:frame_('shelf'),(0,-.11,14,.02),off=(7,0),far=8.,spp=40)
 job('hopper/on',lambda:hopper_(1),(-.2,-1.1,1.2,.1));job('hopper/off',lambda:hopper_(0),(-.2,-1.1,1.2,.1))
 for p in ('cheer','think','wow','sleep'):job(f'big/{p}',lambda p=p:ham2('normal',0,p,nh=60000,thick=.95,s=2.13),(-3.2,-2.7,3.2,2.9),height=640,anchor0=True,spp=40)
-job('title',title_,(-.3,-3.4,9.6,2.2),off=(4,-.5),anchor0=True,far=1.6,spp=40)
+job('title',title_,(-.4,-5.2,9.8,2.2),off=(4,-1.5),anchor0=True,far=1.6,spp=40)
 for i in (0,1):n='on' if i else 'off';job(f'crown/{n}',lambda i=i:crownicon_(i),(-.1,-.9,.9,.2),anchor0=True);job(f'seedicon/{n}',lambda i=i:seedicon_(i),(-.1,-.9,.9,.2),anchor0=True)
 def render(name):
     global rng
     fn,rect,k=JOBS[name];clear();rng=np.random.default_rng(4);fn();ox,oz=k.get('off',(0,0) if rect[0]<-.5 else (.5,-.5))
     n0=set(bpy.data.objects);rig(k.get('far',1.))
     for o in set(bpy.data.objects)-n0:o.location.x+=ox;o.location.z+=oz
-    a,x,y=shoot(rect,2,k.get('spp',48))
+    a,x,y=shoot(rect,2,k.get('spp',48),k.get('px',PX))
     if 'height' in k:
         ys=np.nonzero(a[...,3].max(1)>.02)[0];s=k['height']/(ys[-1]-ys[0]+1);a=np.dstack([np.asarray(Image.fromarray(a[...,i]).resize((round(a.shape[1]*s),round(a.shape[0]*s)),Image.LANCZOS)) for i in range(4)]);a=np.clip(a,0,1);a[...,:3]=np.minimum(a[...,:3],a[...,3:])
     save(name,a,x,y)

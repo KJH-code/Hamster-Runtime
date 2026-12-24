@@ -4,7 +4,7 @@
  * 앵커(x, y 가 가리키는 곳)
  * - 칸 왼쪽 위: block, fixed(모양 상자의 왼쪽 위), tube, gear, motor, elbow, door, sensor, tramp, cannon, warp, seed, cat(2×1 칸), hopper
  * - 변의 가운데: ring, open, plug
- * - 칸 가운데: ham, hat (모자는 햄스터와 같은 x, y 로 겹친다)
+ * - 칸 가운데: ham, hat, dress (모자는 햄스터와 같은 x, y 로 겹친다. dress 는 한 칸 = 512px)
  * - 판 바닥선의 왼쪽 끝: house/body, house/roof
  * - 그림 왼쪽 위: frame, big, title, crown, seedicon
  *
@@ -33,8 +33,8 @@ export interface Atlas {
   size(name: string): { w: number; h: number; ox: number; oy: number } | null;
   /** DOM 용 주소 (blob:). 같은 이름은 한 번만 만든다 */
   url(name: string): Promise<string>;
-  /** 블록 스킨 시트를 불러온다. 여러 번 불러도 된다. wood 는 loadAtlas 가 미리 부른다 */
-  need(skin: Skin): Promise<void>;
+  /** 블록 스킨·옷장(dress) 시트를 불러온다. 여러 번 불러도 된다. wood 는 loadAtlas 가 미리 부른다 */
+  need(skin: Skin | 'dress'): Promise<void>;
 }
 
 /** 상자 가운데를 축으로 도는 그림들의 상자 크기(칸) */
@@ -43,7 +43,8 @@ const BOX: Record<string, readonly [number, number]> = {
   tramp: [1, 1], cannon: [1, 1], warp: [1, 1], seed: [1, 1], hopper: [1, 1], cat: [2, 1],
 };
 
-const skinOf = (sheet: string) => /^skin-(\w+?)(?:-\d+)?\./.exec(sheet)?.[1];
+/** 필요할 때만 부르는 시트의 이름표: 스킨 이름 또는 'dress'. 공용 시트는 undefined */
+const skinOf = (sheet: string) => /^(?:skin-|(?=dress))(\w+?)(?:-\d+)?\./.exec(sheet)?.[1];
 
 async function loadImage(url: string): Promise<HTMLImageElement> {
   const im = new Image();

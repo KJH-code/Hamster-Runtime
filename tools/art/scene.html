@@ -15,10 +15,10 @@ const X = Math.round(W / 2 - 4 * C), Y = Math.round(H / 2 - 6.6 * C), D = (n, x,
 g.fillStyle = 'rgba(24,30,52,.55)'; g.fillRect(X - 4, Y - 0.4 * C, 8 * C + 8, 13.4 * C);
 const shadow = (on) => { g.shadowColor = on ? 'rgba(8,12,28,.45)' : 'transparent'; g.shadowBlur = on ? 14 : 0; g.shadowOffsetX = on ? 7 : 0; g.shadowOffsetY = on ? 9 : 0; };
 const HAT = q.get('hat');
-const blocks = [['T', 0, 2, 0.4], ['J', 0, 5, 3, 1], ['L', 1, 0, 5], ['I', 0, 2, 7], ['J', 2, 0, 8], ['O', 0, 0, 9], ['Z', 0, 3, 8], ['T', 0, 2, 9], ['L', 0, 5, 9]];
+const blocks = [['T', 0, 2, 0.4], ['L', 0, 5, 3], ['L', 1, 0, 5], ['I', 0, 2, 7], ['J', 2, 0, 8], ['O', 0, 0, 9], ['Z', 0, 3, 8], ['T', 0, 2, 9], ['L', 0, 5, 9]];
 shadow(true);
 D(art.fixed('O', 0), 2, 5); // 고양이 받침
-for (const [l, r, x, y, m] of blocks) D(l === 'J' && m ? art.block(skin, 'L', 0) : art.block(skin, l, r), x, y);
+for (const [l, r, x, y] of blocks) D(art.block(skin, l, r), x, y);
 shadow(false);
 // 튜브: [칸 x, y, 마스크]
 const tubes = [[0, 5, 5], [0, 6, 5], [0, 7, 3], [1, 7, 10], [2, 7, 10], [3, 7, 10], [4, 7, 10], [5, 7, 10], [5, 4, 10], [6, 4, 10], [7, 4, 9], [7, 3, 5]];
