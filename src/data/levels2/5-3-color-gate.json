@@ -1,0 +1,39 @@
+{
+  "id": "5-3",
+  "name": "색깔 문",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "left" },
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 1 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 2, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 0, "y": 7 },
+    { "x": 4, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["L-tube", "J-tube", "I-tube"],
+    "parts": ["sorter"]
+  },
+  "supply": { "L-tube": 2, "J-tube": 1, "I-tube": 1, "sorter": 1 },
+  "par": 4,
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 0, "x": 1, "y": 7 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 6 },
+      { "id": "I-tube", "r": 0, "x": 3, "y": 5 }
+    ],
+    "parts": [
+      { "x": 3, "y": 7, "type": "sorter", "common": "W", "start": "B" }
+    ]
+  },
+  "intro": "sorter"
+}

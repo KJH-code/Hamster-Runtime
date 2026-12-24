@@ -1,12 +1,13 @@
 {
   "id": "3-4",
   "name": "뻥! 건너기",
-  "w": 8,
+  "w": 10,
   "h": 9,
   "queue": [
     { "color": "red", "inject": "left" }
   ],
   "bins": [
+    { "red": 0, "blue": 0 },
     { "red": 0, "blue": 0 },
     { "red": 0, "blue": 0 },
     { "red": 0, "blue": 0 },
