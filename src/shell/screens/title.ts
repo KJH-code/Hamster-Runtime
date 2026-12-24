@@ -15,7 +15,11 @@ export function titleScreen(nav: Nav): Screen {
   const start = button(
     'btn primary start',
     'start',
-    () => nav.go({ s: 'map', ch: next ? chapterOf(next) : 0 }),
+    // 바로 판으로. 뒤로 가면 그 판이 있는 지도가 나오게 지도를 거쳐 간다
+    () => {
+      nav.go({ s: 'map', ch: next ? chapterOf(next) : 0 });
+      if (next) nav.go({ s: 'play', id: next });
+    },
     h('b', {}, started ? '이어하기' : '시작'),
     next ? h('small', {}, `${next}  ${LEVELS.get(next)!.name}`) : h('small', {}, `${CHAPTERS[0]!.name}부터`),
   );
