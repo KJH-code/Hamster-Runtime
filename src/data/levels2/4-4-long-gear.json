@@ -1,0 +1,57 @@
+{
+  "id": "4-4",
+  "name": "멀리 있는 톱니",
+  "w": 10,
+  "h": 10,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "left" },
+    { "color": "blue", "inject": "left" },
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 1, "blue": 2 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 3, "y": 2 },
+    { "x": 3, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["J-tube", "T-tube-a", "T-tube-b", "L-tube"],
+    "parts": ["motor", "gear", "plug"]
+  },
+  "supply": { "motor": 1, "gear": 3, "plug": 1, "J-tube": 1, "T-tube-a": 1, "T-tube-b": 1, "L-tube": 1 },
+  "par": 5,
+  "fixed": {
+    "minos": [
+      { "id": "L-tube", "r": 2, "x": 0, "y": 5 },
+      { "id": "J-tube", "r": 2, "x": 3, "y": 5 },
+      { "id": "O-empty", "r": 0, "x": 1, "y": 4 },
+      { "id": "L-empty", "r": 2, "x": 0, "y": 2 },
+      { "id": "I-tube", "r": 1, "x": 1, "y": 2 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 1 },
+      { "id": "I-empty", "r": 1, "x": 4, "y": 4 }
+    ],
+    "parts": [
+      { "x": 3, "y": 6, "type": "switch", "common": "N", "start": "B" },
+      { "x": 5, "y": 7, "type": "sensor" }
+    ]
+  },
+  "solution": {
+    "minos": [
+      { "id": "J-tube", "r": 0, "x": 5, "y": 8 }
+    ],
+    "parts": [
+      { "x": 6, "y": 7, "type": "motor", "dir": "ccw" },
+      { "x": 6, "y": 6, "type": "gear" },
+      { "x": 5, "y": 6, "type": "gear" },
+      { "x": 4, "y": 6, "type": "gear" }
+    ]
+  },
+  "intro": "motor"
+}

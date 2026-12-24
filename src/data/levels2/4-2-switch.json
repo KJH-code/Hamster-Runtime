@@ -1,0 +1,47 @@
+{
+  "id": "4-2",
+  "name": "갈림길 손잡이",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "left" },
+    { "color": "blue", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 2 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 3, "y": 2 },
+    { "x": 3, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["J-tube", "L-tube", "I-tube", "I-empty"],
+    "parts": ["switch"]
+  },
+  "supply": { "switch": 1, "J-tube": 1, "L-tube": 1, "I-tube": 1 },
+  "par": 3,
+  "fixed": {
+    "minos": [
+      { "id": "L-tube", "r": 2, "x": 0, "y": 5 },
+      { "id": "J-tube", "r": 2, "x": 3, "y": 5 },
+      { "id": "O-empty", "r": 0, "x": 1, "y": 4 },
+      { "id": "L-empty", "r": 2, "x": 0, "y": 2 }
+    ],
+    "parts": []
+  },
+  "solution": {
+    "minos": [
+      { "id": "J-tube", "r": 0, "x": 0, "y": 1 },
+      { "id": "I-tube", "r": 1, "x": 1, "y": 2 }
+    ],
+    "parts": [
+      { "x": 3, "y": 6, "type": "switch", "common": "N", "start": "B" }
+    ]
+  },
+  "intro": "switch"
+}
