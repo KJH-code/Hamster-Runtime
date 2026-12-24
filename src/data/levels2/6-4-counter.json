@@ -1,0 +1,65 @@
+{
+  "id": "6-4",
+  "name": "두 층 셈틀",
+  "w": 8,
+  "h": 10,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "left" },
+    { "color": "red", "inject": "left" },
+    { "color": "red", "inject": "left" },
+    { "color": "red", "inject": "left", "kind": "tiny" },
+    { "color": "blue", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 3, "blue": 1 },
+    { "red": 0, "blue": 1 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 3, "y": 2 },
+    { "x": 3, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["I-empty", "T-empty"],
+    "parts": ["sensor", "gear", "motor", "switch", "plug"]
+  },
+  "supply": { "sensor": 2, "gear": 1, "motor": 2, "switch": 2, "plug": 1 },
+  "par": 7,
+  "fixed": {
+    "minos": [
+      { "id": "L-tube", "r": 2, "x": 0, "y": 5 },
+      { "id": "J-tube", "r": 2, "x": 3, "y": 5 },
+      { "id": "O-empty", "r": 0, "x": 1, "y": 4 },
+      { "id": "L-empty", "r": 2, "x": 0, "y": 2 },
+      { "id": "I-tube", "r": 1, "x": 1, "y": 2 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 1 },
+      { "id": "O-empty", "r": 0, "x": 4, "y": 4 },
+      { "id": "I-empty", "r": 0, "x": 3, "y": 8 },
+      { "id": "L-tube", "r": 2, "x": 2, "y": 7 },
+      { "id": "J-tube", "r": 2, "x": 5, "y": 7 }
+    ],
+    "parts": [
+      { "x": 4, "y": 5, "type": "motor", "dir": "ccw" },
+      { "x": 1, "y": 5, "type": "motor", "dir": "ccw" },
+      { "x": 4, "y": 6, "type": "sensor" },
+      { "x": 1, "y": 6, "type": "sensor" },
+      { "x": 3, "y": 5, "type": "gear" },
+      { "x": 2, "y": 5, "type": "gear" }
+    ]
+  },
+  "solution": {
+    "minos": [],
+    "parts": [
+      { "x": 3, "y": 6, "type": "switch", "common": "N", "start": "A" },
+      { "x": 5, "y": 8, "type": "switch", "common": "N", "start": "A" },
+      { "x": 4, "y": 8, "type": "sensor" },
+      { "x": 6, "y": 8, "type": "sensor" },
+      { "x": 4, "y": 9, "type": "motor", "dir": "cw" },
+      { "x": 6, "y": 9, "type": "motor", "dir": "ccw" },
+      { "x": 5, "y": 9, "type": "gear" }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "6-5",
+  "name": "합류 문",
+  "w": 8,
+  "h": 8,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "right" },
+    { "color": "blue", "inject": "left" },
+    { "color": "red", "inject": "right" },
+    { "color": "red", "inject": "right" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 3, "blue": 2 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 2, "y": 3 },
+    { "x": 3, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["O-empty", "T-empty"],
+    "parts": ["sensor", "gear", "motor", "switch", "warp", "plug"]
+  },
+  "supply": { "sensor": 2, "gear": 1, "motor": 2, "switch": 1, "warp": 2, "plug": 1 },
+  "par": 8,
+  "fixed": {
+    "minos": [
+      { "id": "J-tube", "r": 0, "x": 0, "y": 2 },
+      { "id": "L-tube", "r": 0, "x": 4, "y": 2 },
+      { "id": "I-tube", "r": 1, "x": 1, "y": 3 },
+      { "id": "O-empty", "r": 0, "x": 5, "y": 0 },
+      { "id": "I-tube", "r": 1, "x": 5, "y": 2 },
+      { "id": "I-empty", "r": 0, "x": 2, "y": 1 }
+    ],
+    "parts": []
+  },
+  "solution": {
+    "minos": [],
+    "parts": [
+      { "x": 3, "y": 3, "type": "switch", "common": "S", "start": "A" },
+      { "x": 2, "y": 3, "type": "sensor" },
+      { "x": 4, "y": 3, "type": "sensor" },
+      { "x": 2, "y": 2, "type": "motor", "dir": "cw" },
+      { "x": 4, "y": 2, "type": "motor", "dir": "ccw" },
+      { "x": 3, "y": 2, "type": "gear" },
+      { "x": 7, "y": 5, "type": "warp", "pair": 0 },
+      { "x": 6, "y": 2, "type": "warp", "pair": 0 }
+    ]
+  }
+}
