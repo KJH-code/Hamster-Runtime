@@ -1,0 +1,45 @@
+{
+  "id": "5-4",
+  "name": "뚱이의 뚜껑",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left", "kind": "big" },
+    { "color": "red", "inject": "right" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 2, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 4 },
+    { "x": 2, "y": 6 },
+    { "x": 6, "y": 4 }
+  ],
+  "allowed": {
+    "minos": ["L-tube", "J-tube", "I-tube", "O-empty"],
+    "parts": ["plug"]
+  },
+  "supply": { "L-tube": 1, "J-tube": 1, "I-tube": 1, "plug": 1 },
+  "par": 4,
+  "fixed": {
+    "minos": [
+      { "id": "I-tube", "r": 1, "x": 5, "y": 5 }
+    ],
+    "parts": [
+      { "x": 7, "y": 5, "type": "plug" }
+    ]
+  },
+  "solution": {
+    "minos": [
+      { "id": "O-empty", "r": 0, "x": 4, "y": 7 },
+      { "id": "J-tube", "r": 1, "x": 4, "y": 4 },
+      { "id": "I-tube", "r": 0, "x": 1, "y": 5 },
+      { "id": "L-tube", "r": 1, "x": -1, "y": 3 }
+    ],
+    "parts": []
+  },
+  "intro": "big"
+}
