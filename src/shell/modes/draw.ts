@@ -157,7 +157,7 @@ function part(ctx: CanvasRenderingContext2D, p: Pick<LevelPart, 'type' | 'dir' |
       ctx.fill();
       return;
     case 'plug':
-      if (sprite(ctx, art.plug(side), x, y, s)) return;
+      if (sprite(ctx, art.plug(side), cx + (ex * s) / 2, cy + (ey * s) / 2, s)) return; // 마개 그림의 기준점은 변의 가운데
       ctx.fillStyle = '#9f86bd';
       path(ctx, cx + ex * s * 0.36 - (ex ? s * 0.11 : s * 0.3), cy + ey * s * 0.36 - (ey ? s * 0.11 : s * 0.3), ex ? s * 0.22 : s * 0.6, ey ? s * 0.22 : s * 0.6, s * 0.08);
       ctx.fill();
@@ -431,8 +431,11 @@ export function piecePic(id: string, r = 0, cls = ''): HTMLCanvasElement {
   });
 }
 
+/** 칸의 오른쪽 변에 붙는 부품은 아이콘에서 가운데로 당긴다 */
+const ICON_SHIFT: Partial<Record<PartType, number>> = { plug: 20, warp: 15 };
+
 export function partPic(type: PartType, cls = ''): HTMLCanvasElement {
-  return picture(cls, 48, 48, (ctx) => part(ctx, { type, dir: type === 'motor' ? 'cw' : 'right', common: 'N', start: 'A', pair: 0 }, 2, 2, 44, E));
+  return picture(cls, 48, 48, (ctx) => part(ctx, { type, dir: type === 'motor' ? 'cw' : 'right', common: 'N', start: 'A', pair: 0 }, 2 - (ICON_SHIFT[type] ?? 0), 2, 44, E));
 }
 
 export function catPicture(look: Cat['look'], cls = 'wide'): HTMLCanvasElement {
