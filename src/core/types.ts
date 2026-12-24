@@ -54,15 +54,17 @@ export function sidesOf(m: Sides): Sides[] {
 }
 
 /** 미노 칸 위에 놓는 부품. 한 칸에 하나 */
-export type PartType = 'sensor' | 'gear' | 'motor' | 'switch' | 'plug';
+export type PartType = 'sensor' | 'gear' | 'motor' | 'switch' | 'plug' | 'tramp' | 'cannon' | 'warp' | 'sorter';
 export interface Part {
   type: PartType;
-  /** motor: 방향 */
+  /** motor: 도는 방향, tramp: 1 = 오른쪽, -1 = 왼쪽 */
   dir?: Dir;
-  /** switch: 공통 갈래(입구) 변 */
+  /** switch·sorter: 공통 갈래(입구) 변 */
   common?: Sides;
-  /** switch: 놓을 때의 갈래 전체(공통 포함). 이후 편집으로 갈래가 바뀌면 그 편집은 거부된다 */
+  /** switch·sorter: 놓을 때의 갈래 전체(공통 포함). 이후 편집으로 갈래가 바뀌면 그 편집은 거부된다 */
   arms?: Sides;
-  /** switch: 시작 상태 */
+  /** switch: 시작 상태. sorter: 빨강이 가는 갈래 (파랑은 반대) */
   start?: SwitchState;
+  /** warp: 짝 번호 (0 또는 1) */
+  pair?: number;
 }

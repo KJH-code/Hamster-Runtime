@@ -34,5 +34,9 @@ export const PRICES: PriceTable = {
     sensor: 2,
     motor: 3,
     switch: 3,
+    tramp: 2,
+    cannon: 3,
+    warp: 2,
+    sorter: 3,
   },
 };

@@ -52,7 +52,7 @@ export class Stack {
       const x = p.x + c.x;
       const y = p.y + c.y;
       if (x < 0 || x >= b.w || y >= b.h) return false;
-      return y < 0 || b.owner[b.idx(x, y)] === 0;
+      return y < 0 || b.isFree(x, y);
     });
   }
 

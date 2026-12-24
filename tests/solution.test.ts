@@ -8,7 +8,7 @@ import { put } from './helpers';
 
 const P: PriceTable = {
   minos: Object.fromEntries(M.map((d) => [d.id, d.id.endsWith('empty') ? 1 : 5])),
-  parts: { plug: 1, gear: 1, sensor: 2, motor: 3, switch: 3 },
+  parts: { plug: 1, gear: 1, sensor: 2, motor: 3, switch: 3, tramp: 2, cannon: 3, warp: 2, sorter: 3 },
 };
 const empty4x6: Level = {
   id: 'x', name: 'x', mechanic: '', w: 4, h: 6,

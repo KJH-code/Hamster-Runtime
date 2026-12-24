@@ -55,6 +55,10 @@ export const art = {
   hopper: (on: boolean) => `hopper/${on ? 'on' : 'off'}`,
   /** 정보판·타이틀용 큰 햄스터 (높이 640px) */
   big: (p: 'cheer' | 'think' | 'wow' | 'sleep') => `big/${p}`,
+  /** 옷장용: ham/normal/red/idle 과 같은 자세·구도를 한 칸 512px(4배)로. 앵커는 칸 가운데 */
+  dressHam: () => 'dress/ham',
+  /** 옷장용 큰 모자. dressHam 과 같은 x, y 로 겹친다 */
+  dressHat: (h: HatId) => `dress/hat/${h}`,
   title: () => 'title',
   crown: (on: boolean) => `crown/${on ? 'on' : 'off'}`,
   seedIcon: (on: boolean) => `seedicon/${on ? 'on' : 'off'}`,

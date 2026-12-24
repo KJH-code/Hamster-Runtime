@@ -60,7 +60,7 @@ export function startLevel(root: HTMLElement, o: LevelScreenOpts): Screen {
   const variant: Partial<Record<PieceLetter, number>> = {};
   /** 부품은 글자 키로 바로: S 센서 · G 기어 · M 모터(다시 누르면 방향) · W 스위치 · P 마개 */
   const PART_KEYS: Record<string, PartType> = { s: 'sensor', g: 'gear', m: 'motor', w: 'switch', p: 'plug' };
-  const KEY_OF: Record<PartType, string> = { sensor: 'S', gear: 'G', motor: 'M', switch: 'W', plug: 'P' };
+  const KEY_OF: Record<PartType, string> = { sensor: 'S', gear: 'G', motor: 'M', switch: 'W', plug: 'P', tramp: '', cannon: '', warp: '', sorter: '' };
   let partType: PartType | null = null;
   let motorDir: Dir = 1;
   const partLabel = (t: PartType) => (t === 'motor' ? `모터 ${motorDir === 1 ? '↻' : '↺'}` : PART_NAMES[t]);
