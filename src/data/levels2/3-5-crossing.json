@@ -1,0 +1,37 @@
+{
+  "id": "3-5",
+  "name": "머리 위로",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "right" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 1 },
+    { "red": 1, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 1, "y": 7 },
+    { "x": 5, "y": 7 }
+  ],
+  "allowed": {
+    "minos": ["L-tube", "J-tube", "I-tube", "O-empty"],
+    "parts": ["cannon"]
+  },
+  "supply": { "cannon": 1 },
+  "par": 4,
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 1, "x": -1, "y": 6 },
+      { "id": "J-tube", "r": 3, "x": 6, "y": 6 },
+      { "id": "I-tube", "r": 0, "x": 1, "y": 6 }
+    ],
+    "parts": [
+      { "x": 6, "y": 8, "type": "cannon" }
+    ]
+  }
+}

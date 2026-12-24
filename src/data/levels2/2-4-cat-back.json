@@ -1,0 +1,36 @@
+{
+  "id": "2-4",
+  "name": "고양이 등받침",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 1, "y": 4 },
+    { "x": 2, "y": 7 },
+    { "x": 6, "y": 7 }
+  ],
+  "cats": [
+    { "x": 3, "y": 8, "look": "right" }
+  ],
+  "allowed": {
+    "minos": ["I-tube", "L-tube", "O-empty", "J-tube"],
+    "parts": []
+  },
+  "par": 3,
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 1, "x": 1, "y": 5 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 3 },
+      { "id": "J-tube", "r": 2, "x": 4, "y": 6 }
+    ],
+    "parts": []
+  }
+}

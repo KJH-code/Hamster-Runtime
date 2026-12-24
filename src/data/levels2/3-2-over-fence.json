@@ -1,0 +1,43 @@
+{
+  "id": "3-2",
+  "name": "담 넘기",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 3, "y": 3 },
+    { "x": 4, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["O-empty", "I-empty", "L-tube", "T-empty"],
+    "parts": ["tramp"]
+  },
+  "supply": { "tramp": 1, "L-tube": 1 },
+  "par": 3,
+  "fixed": {
+    "minos": [
+      { "id": "I-tube", "r": 1, "x": 1, "y": 5 }
+    ],
+    "parts": [
+      { "x": 3, "y": 5, "type": "plug" }
+    ]
+  },
+  "solution": {
+    "minos": [
+      { "id": "T-empty", "r": 2, "x": 1, "y": 3 },
+      { "id": "L-tube", "r": 1, "x": -1, "y": 1 }
+    ],
+    "parts": [
+      { "x": 2, "y": 5, "type": "tramp", "dir": "right" }
+    ]
+  }
+}

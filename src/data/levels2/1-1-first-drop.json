@@ -1,0 +1,31 @@
+{
+  "id": "1-1",
+  "name": "첫 미끄럼",
+  "w": 6,
+  "h": 7,
+  "queue": [
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 0 },
+    { "x": 0, "y": 4 },
+    { "x": 2, "y": 6 }
+  ],
+  "allowed": {
+    "minos": ["L-tube"],
+    "parts": []
+  },
+  "par": 1,
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 1, "x": -1, "y": 4 }
+    ],
+    "parts": []
+  },
+  "intro": "drop"
+}

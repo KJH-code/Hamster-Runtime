@@ -1,0 +1,39 @@
+{
+  "id": "2-6",
+  "name": "어느 고양이",
+  "w": 8,
+  "h": 10,
+  "queue": [
+    { "color": "red", "inject": "left", "kind": "brave" },
+    { "color": "red", "inject": "left" },
+    { "color": "blue", "inject": "right" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 2, "blue": 0 },
+    { "red": 0, "blue": 1 },
+    { "red": 0, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 1, "y": 6 },
+    { "x": 6, "y": 8 }
+  ],
+  "cats": [
+    { "x": 4, "y": 4, "look": "right" },
+    { "x": 2, "y": 7, "look": "left" }
+  ],
+  "allowed": {
+    "minos": ["I-tube", "L-tube", "J-tube", "O-empty"],
+    "parts": []
+  },
+  "par": 3,
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 2, "x": 5, "y": 7 },
+      { "id": "I-tube", "r": 1, "x": 5, "y": 4 },
+      { "id": "J-tube", "r": 0, "x": 0, "y": 5 }
+    ],
+    "parts": []
+  }
+}

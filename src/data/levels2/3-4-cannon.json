@@ -1,0 +1,42 @@
+{
+  "id": "3-4",
+  "name": "뻥! 건너기",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 0, "y": 7 },
+    { "x": 2, "y": 5 }
+  ],
+  "allowed": {
+    "minos": ["L-tube", "J-tube", "O-empty", "I-empty"],
+    "parts": ["cannon"]
+  },
+  "supply": { "L-tube": 1, "J-tube": 1 },
+  "par": 3,
+  "fixed": {
+    "minos": [
+      { "id": "O-tube", "r": 2, "x": 4, "y": 7 }
+    ],
+    "parts": []
+  },
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 1, "x": -1, "y": 6 },
+      { "id": "J-tube", "r": 1, "x": 0, "y": 5 }
+    ],
+    "parts": [
+      { "x": 2, "y": 5, "type": "cannon" }
+    ]
+  },
+  "intro": "cannon"
+}

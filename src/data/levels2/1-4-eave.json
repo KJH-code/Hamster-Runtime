@@ -1,0 +1,40 @@
+{
+  "id": "1-4",
+  "name": "처마 밑으로",
+  "w": 8,
+  "h": 9,
+  "queue": [
+    { "color": "red", "inject": "left" }
+  ],
+  "bins": [
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 0, "blue": 0 },
+    { "red": 1, "blue": 0 }
+  ],
+  "seeds": [
+    { "x": 0, "y": 1 },
+    { "x": 0, "y": 5 },
+    { "x": 1, "y": 8 }
+  ],
+  "allowed": {
+    "minos": ["L-tube", "I-tube", "O-empty"],
+    "parts": []
+  },
+  "supply": { "I-tube": 1, "L-tube": 1 },
+  "par": 2,
+  "fixed": {
+    "minos": [
+      { "id": "O-empty", "r": 0, "x": 2, "y": 6 }
+    ],
+    "parts": []
+  },
+  "solution": {
+    "minos": [
+      { "id": "L-tube", "r": 1, "x": -1, "y": 6 },
+      { "id": "I-tube", "r": 0, "x": 2, "y": 7 }
+    ],
+    "parts": []
+  },
+  "intro": "eave"
+}
