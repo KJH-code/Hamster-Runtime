@@ -19,10 +19,10 @@
     { "x": 6, "y": 4 }
   ],
   "allowed": {
-    "minos": ["L-tube", "J-tube", "I-tube", "O-empty"],
+    "minos": ["L-tube", "J-tube", "I-tube", "O-empty", "T-empty"],
     "parts": ["plug"]
   },
-  "supply": { "L-tube": 1, "J-tube": 1, "I-tube": 1, "plug": 1 },
+  "supply": { "L-tube": 1, "J-tube": 1, "I-tube": 1, "plug": 1, "T-empty": 1 },
   "par": 4,
   "fixed": {
     "minos": [

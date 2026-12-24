@@ -23,6 +23,7 @@ const TEACHES: Record<string, string[]> = {
   '3-1': ['tramp'], '3-2': ['tramp'], '3-3': ['tramp'], '3-4': ['cannon'], '3-5': ['cannon'], '3-6': ['cannon', 'tramp'],
   '4-1': ['plug'], '4-2': ['switch'], '4-3': ['sensor'], '4-4': ['gear', 'motor'], '4-5': ['switch', 'sensor'], '4-6': ['cannon', 'sensor'],
   '5-1': ['warp'], '5-2': ['warp'], '5-3': ['sorter'], '5-5': ['sensor'], '5-6': ['warp', 'sorter'],
+  '6-1': ['switch', 'sensor'], '6-2': ['sorter', 'sensor'], '6-3': ['gear', 'sensor'], '6-4': ['switch', 'gear'], '6-6': ['sorter', 'cannon', 'switch'],
 };
 
 function need(level: Level): string {

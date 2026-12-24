@@ -20,10 +20,10 @@
     { "x": 4, "y": 6 }
   ],
   "allowed": {
-    "minos": ["L-tube", "J-tube", "I-tube"],
+    "minos": ["L-tube", "J-tube", "I-tube", "O-empty"],
     "parts": ["sorter"]
   },
-  "supply": { "L-tube": 2, "J-tube": 1, "I-tube": 1, "sorter": 1 },
+  "supply": { "L-tube": 2, "J-tube": 1, "I-tube": 1, "sorter": 1, "O-empty": 1 },
   "par": 4,
   "solution": {
     "minos": [
