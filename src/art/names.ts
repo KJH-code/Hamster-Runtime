@@ -73,3 +73,9 @@ export interface AtlasManifest {
   /** 이름 → [시트 번호, x, y, w, h, ox, oy]. ox, oy = 앵커가 그림 왼쪽 위에서 떨어진 px */
   sprites: Record<string, [number, number, number, number, number, number, number]>;
 }
+
+/**
+ * 큰 햄스터(big/*)에 옷장용 모자(dress/hat/*)를 씌우는 자리. 두 그림은 구도가 같고 크기만 1.632배 다르다.
+ * x = 그림 왼쪽에서 모자 기준점까지, y = 위에서 기준점까지 (big 그림의 px)
+ */
+export const BIG_HAT = { k: 1.632, y: 315, x: { cheer: 358, sleep: 340, think: 335, wow: 336 } } as const;

@@ -249,7 +249,7 @@ export class Hud {
     }
     if (s.mood !== this.bigSeen && !this.big.hidden) {
       this.bigSeen = s.mood;
-      paintCanvas(this.big, this.bigSize, this.bigSize, (g) => this.sp.big(g, s.mood, this.bigSize));
+      paintCanvas(this.big, this.bigSize, this.bigSize, (g) => this.sp.big(g, s.mood, this.bigSize, this.host.look.hat));
       restart(this.big, 'bounce');
     }
   }

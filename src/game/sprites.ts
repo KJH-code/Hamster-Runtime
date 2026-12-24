@@ -3,7 +3,7 @@
  * 뒤집기·회전은 모두 여기서 하므로 로더 쪽 축 규칙에 기대지 않는다. 크기는 "한 칸 = c px" 로 준다.
  */
 import { loadAtlas, type Atlas } from '../art/atlas';
-import { art, CELL_PX, type HatId, type HamPose } from '../art/names';
+import { art, BIG_HAT, CELL_PX, type HatId, type HamPose } from '../art/names';
 import type { HamKind } from '../core/contract';
 
 interface Size {
@@ -62,12 +62,18 @@ export class Sprites {
     }
   }
   /** 정보판의 큰 햄스터를 s×s 상자에 */
-  big(ctx: CanvasRenderingContext2D, mood: 'cheer' | 'think' | 'wow' | 'sleep', s: number): void {
+  big(ctx: CanvasRenderingContext2D, mood: 'cheer' | 'think' | 'wow' | 'sleep', s: number, hat: HatId | null = null): void {
     const name = art.big(mood);
     const q = this.size(name);
     if (!q) return this.ham(ctx, { kind: 'normal', color: 0 }, BIG_POSE[mood]!, null, s / 2, s * 0.52, s * 1.08);
-    const k = s / Math.max(q.w, q.h);
-    this.draw(ctx, name, (s - q.w * k) / 2 + q.ox * k, s - q.h * k + q.oy * k, CELL_PX * k);
+    const top = hat ? this.size(art.dressHat(hat)) : null;
+    // 모자가 그림 위로 솟는 만큼 햄스터를 줄인다
+    const over = top ? Math.max(0, top.oy * BIG_HAT.k - BIG_HAT.y) : 0;
+    const k = s / Math.max(q.w, q.h + over);
+    const x = (s - q.w * k) / 2;
+    const y = s - q.h * k;
+    this.draw(ctx, name, x + q.ox * k, y + q.oy * k, CELL_PX * k);
+    if (top) this.draw(ctx, art.dressHat(hat!), x + BIG_HAT.x[mood] * k, y + BIG_HAT.y * k, CELL_PX * k * BIG_HAT.k);
   }
   /** 왼쪽 위 앵커 그림을 s×s 상자 가운데에 꽉 차게 */
   fit(ctx: CanvasRenderingContext2D, name: string, s: number): void {

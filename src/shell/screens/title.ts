@@ -42,7 +42,7 @@ export function titleScreen(nav: Nav): Screen {
       'div',
       { class: 'title-grid' },
       titlePic(),
-      h('div', { class: 'mascot' }, bigHam('big-ham')),
+      h('div', { class: 'mascot' }, bigHam('big-ham', data.look.hat)),
       h(
         'nav',
         { class: 'menu' },

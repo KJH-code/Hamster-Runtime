@@ -1,7 +1,7 @@
 /**
  * 메뉴(DOM)용 그림. 아틀라스(public/art/atlas.json)가 있으면 그것을, 없으면 CSS 모양(.fb)을 보여 준다.
  */
-import { art, roomUrl, type AtlasManifest, type HatId, type Room, type Skin } from '../art/names';
+import { art, BIG_HAT, roomUrl, type AtlasManifest, type HatId, type Room, type Skin } from '../art/names';
 import { artUrl } from '../art/url';
 import { h } from './dom';
 
@@ -118,7 +118,33 @@ export function dressed(hat: HatId | null, cls: string): HTMLElement {
   if (hat) names.push(art.dressHat(hat));
   return stack(`ham ${cls}`, names, [ham('normal', 0, hat, 'fill')], 512);
 }
-export const bigHam = (cls: string): HTMLElement => sprite(art.big('cheer'), cls, fbHam(0, 'normal', null));
+/** 타이틀의 큰 햄스터. 고른 모자를 쓴다 */
+export function bigHam(cls: string, hat: HatId | null): HTMLElement {
+  const box = sprite(art.big('cheer'), cls, fbHam(0, 'normal', hat));
+  if (hat)
+    void loadAtlas().then(async (a) => {
+      const [body, top] = a ? await Promise.all([crop(a, art.big('cheer')), crop(a, art.dressHat(hat))]) : [];
+      if (!body || !top) return;
+      const { k, x, y } = BIG_HAT;
+      Object.assign(top.el.style, {
+        position: 'absolute',
+        left: `${((x.cheer - top.ox * k) / body.w) * 100}%`,
+        top: `${((y - top.oy * k) / body.h) * 100}%`,
+        width: `${((top.w * k) / body.w) * 100}%`,
+        height: `${((top.h * k) / body.h) * 100}%`,
+        maxWidth: 'none',
+        maxHeight: 'none',
+      });
+      const pic = box.querySelector<HTMLElement>('.spr');
+      if (!pic) return;
+      // 모자가 솟는 만큼 줄여서 위의 제목을 가리지 않게
+      pic.style.transform = `scale(${body.h / (body.h + Math.max(0, top.oy * k - y))})`;
+      pic.style.transformOrigin = '50% 100%';
+      pic.style.position = 'relative';
+      pic.append(top.el);
+    });
+  return box;
+}
 export const hatIcon = (hat: HatId): HTMLElement => sprite(art.hat(hat, 'front'), 'hat-icon', h('i', { class: `fbhat h-${hat}` }));
 export const catPic = (cls: string): HTMLElement => sprite(art.cat('sit'), cls, parts('fbcat', 'ear l', 'ear r', 'body', 'head', 'eye l', 'eye r'));
 export const blockPic = (skin: Skin, cls: string): HTMLElement => sprite(art.block(skin, 'T', 0), cls, parts(`fbblock s-${skin}`, 'a', 'b', 'c', 'd'));

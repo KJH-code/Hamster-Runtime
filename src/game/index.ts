@@ -1226,7 +1226,7 @@ export const mountGame: MountGame = (root, level, host): GameHandle & { game: Ga
   root.replaceChildren(el('div', `g g-room-${host.look.room} g-wait`));
   void loadSprites()
     .then(async (sp) => {
-      await sp.atlas?.need(host.look.skin).catch(() => undefined);
+      await Promise.all([sp.atlas?.need(host.look.skin), host.look.hat && sp.atlas?.need('dress')]).catch(() => undefined);
       if (!dead) out.game = new Game(root, level, host, sp);
     })
     .catch((e: unknown) => {
