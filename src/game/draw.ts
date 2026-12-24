@@ -998,6 +998,9 @@ export class Scene {
     const shape = (dy: number) => {
       ctx.beginPath();
       ctx.roundRect(bx - s / 2, by - s / 2 + dy, s, s, s * 0.28);
+      ctx.fill();
+      // 꼬리는 따로 칠한다. 한 길에 넣으면 도는 방향이 달라 겹친 곳이 뚫린다
+      ctx.beginPath();
       ctx.moveTo(bx - (right ? 1 : -1) * s * 0.42, by + s * 0.12 + dy);
       ctx.lineTo(tipX, tipY + dy);
       ctx.lineTo(bx - (right ? 1 : -1) * s * 0.1, by + s * 0.48 + dy);
