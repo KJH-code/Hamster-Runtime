@@ -119,7 +119,8 @@ export class Pieces {
     const { piece } = findDef(defId);
     const cells = poseCells(defId, r);
     const b = bounds(cells);
-    const name = fixed ? art.fixed(piece, r) : art.block(this.skin, piece, r);
+    const own = art.block(this.skin, piece, r);
+    const name = fixed ? art.fixed(piece, r) : this.sprites.has(own) ? own : art.block('wood', piece, r);
     if (this.sprites.has(name)) return this.sprites.draw(ctx, name, x + b.x * c, y + b.y * c, c);
     ctx.fillStyle = toneOf(piece, fixed);
     ctx.beginPath();
@@ -210,6 +211,26 @@ export function outline(ctx: Ctx, cells: readonly XY[], x: number, y: number, c:
   }
 }
 
+/** 트레이 칸에 부품을 보기 좋은 크기로. 그림마다 크기가 달라 실제 그림 상자에 맞춘다 */
+export function drawPartIcon(ctx: Ctx, sp: Sprites, part: Part, s: number): void {
+  const [name, turn]: [string | null, Turn] =
+    part.type === 'sensor' ? [art.sensor(false), {}]
+    : part.type === 'plug' ? [art.plug('E'), { rot: -0.35 }]
+    : part.type === 'warp' ? [art.warp(part.pair ?? 0, 'E'), { rot: -0.35 }]
+    : part.type === 'cannon' ? [art.cannon(), {}]
+    : part.type === 'tramp' ? [art.tramp(0), { flip: part.dir === -1 }]
+    : [null, {}];
+  const q = name && sp.size(name);
+  if (!name || !q) return drawPart(ctx, sp, part, s / 2, s / 2, s * 0.8);
+  const c = Math.min(s * 1.15, (s * 0.84 * 128) / Math.max(q.w, q.h));
+  const k = c / 128;
+  ctx.save();
+  ctx.translate(s / 2, s / 2);
+  if (turn.rot) ctx.rotate(turn.rot);
+  if (turn.flip) ctx.scale(-1, 1);
+  sp.draw(ctx, name, (q.ox - q.w / 2) * k, (q.oy - q.h / 2) * k, c);
+  ctx.restore();
+}
 /** 부품 하나 (트레이·끌기·고스트용. 판 위의 것은 Scene 이 움직임과 함께 그린다) */
 export function drawPart(ctx: Ctx, sp: Sprites, part: Part, cx: number, cy: number, c: number, side: Sides = 0): void {
   switch (part.type) {
@@ -762,7 +783,7 @@ export class Scene {
     const top = this.y - 1.03 * c;
     wood('post', this.px(-this.post), top, this.post * c, bottom - top + this.bar * c * 0.3);
     wood('post', this.px(b.w), top, this.post * c, bottom - top + this.bar * c * 0.3);
-    wood('bar', this.px(-this.post), bottom, (b.w + this.post * 2) * c, this.bar * c);
+    wood('bar', this.px(-this.post), bottom, (b.w + this.post * 2 - 0.03) * c, this.bar * c);
   }
   private paintRoofs(ctx: Ctx, now: number): void {
     const { c } = this;
@@ -1020,7 +1041,7 @@ export class Scene {
         ctx.beginPath();
         ctx.arc(x, y, s * 0.52, 0, TAU);
         ctx.clip();
-        this.sprites.mid(ctx, art.cat('angry'), x + s * 0.42, y + s * 0.24, s * 0.82, {}, 2, 1);
+        this.sprites.mid(ctx, art.cat('sit'), x + s * 0.28, y + s * 0.3, s * 0.8, {}, 2, 1);
         ctx.restore();
         return;
       case 'block':

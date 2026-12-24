@@ -34,6 +34,9 @@ export interface Turn {
   alpha?: number;
 }
 
+const KIND_SIZE: Record<HamKind, number> = { tiny: 0.8, normal: 1, big: 1.18, brave: 1 };
+/** 큰 햄스터 그림이 아직 없을 때 대신할 표정 */
+const BIG_POSE: Record<string, HamPose> = { cheer: 'happy0', think: 'peek', wow: 'happy1', sleep: 'sleep' };
 const BLOCK_TONE: Record<string, string> = { I: '#7fb3c4', O: '#d6bd7c', T: '#bfaedb', S: '#9cc3a0', Z: '#d59a92', L: '#d3a077', J: '#93aad0' };
 
 export class Sprites {
@@ -58,6 +61,20 @@ export class Sprites {
       ctx.restore();
     }
   }
+  /** 정보판의 큰 햄스터를 s×s 상자에 */
+  big(ctx: CanvasRenderingContext2D, mood: 'cheer' | 'think' | 'wow' | 'sleep', s: number): void {
+    const name = art.big(mood);
+    const q = this.size(name);
+    if (!q) return this.ham(ctx, { kind: 'normal', color: 0 }, BIG_POSE[mood]!, null, s / 2, s * 0.52, s * 1.08);
+    const k = s / Math.max(q.w, q.h);
+    this.draw(ctx, name, (s - q.w * k) / 2 + q.ox * k, s - q.h * k + q.oy * k, CELL_PX * k);
+  }
+  /** 왼쪽 위 앵커 그림을 s×s 상자 가운데에 꽉 차게 */
+  fit(ctx: CanvasRenderingContext2D, name: string, s: number): void {
+    const q = this.size(name) ?? { w: 0.8 * CELL_PX, h: 0.8 * CELL_PX, ox: 0, oy: 0 };
+    const k = (s * 0.98) / Math.max(q.w, q.h);
+    this.draw(ctx, name, (s - q.w * k) / 2 + q.ox * k, (s - q.h * k) / 2 + q.oy * k, CELL_PX * k);
+  }
   /** 앵커가 칸 왼쪽 위인 그림을, 상자(w×h 칸)의 가운데가 (cx, cy) 에 오게. 그 가운데를 축으로 돈다 */
   mid(ctx: CanvasRenderingContext2D, name: string, cx: number, cy: number, c: number, t: Turn = {}, w = 1, h = 1): void {
     this.turned(ctx, cx, cy, t, () => this.draw(ctx, name, (-w / 2) * c, (-h / 2) * c, c));
@@ -68,7 +85,10 @@ export class Sprites {
   }
   ham(ctx: CanvasRenderingContext2D, who: { kind: HamKind; color: 0 | 1 }, pose: HamPose, hat: HatId | null, cx: number, cy: number, c: number, t: Turn = {}): void {
     this.turned(ctx, cx, cy, t, () => {
-      this.draw(ctx, art.ham(who.kind, who.color, pose), 0, 0, c);
+      const own = art.ham(who.kind, who.color, pose);
+      // 그 종류의 그림이 아직 없으면 보통 햄스터를 크기만 맞춰
+      if (this.has(own) || who.kind === 'normal') this.draw(ctx, own, 0, 0, c);
+      else this.draw(ctx, art.ham('normal', who.color, pose), 0, 0, c * KIND_SIZE[who.kind]);
       const name = hat && art.hat(hat, pose.startsWith('run') ? 'run' : 'front');
       if (name && this.has(name)) this.draw(ctx, name, 0, 0, c);
     });
@@ -156,7 +176,11 @@ function stand(ctx: CanvasRenderingContext2D, name: string): void {
     case 'seedicon':
       return disc(0.4, 0.4, 0.28, last === 'on' ? '#e2bd66' : '#4a5470');
     case 'crown':
-      return rect(0.1, 0.25, 0.6, 0.35, 0.06, last === 'on' ? '#e2bd66' : '#4a5470');
+      ctx.fillStyle = last === 'on' ? '#e2bd66' : '#4a5470';
+      ctx.beginPath();
+      for (const [x, y] of [[0.1, 0.68], [0.03, 0.22], [0.24, 0.42], [0.4, 0.1], [0.56, 0.42], [0.77, 0.22], [0.7, 0.68]] as const) ctx.lineTo(x, y);
+      ctx.fill();
+      return;
     case 'house':
       if (p[1] === 'body') {
         rect(0.06, 0.55, 1.88, 1.4, 0.06, '#ded0b3');
@@ -192,11 +216,6 @@ function stand(ctx: CanvasRenderingContext2D, name: string): void {
       return horizontal ? rect(-0.08, -0.42, 0.1, 0.84, 0.04, '#d98c4a') : rect(-0.42, -0.08, 0.84, 0.1, 0.04, '#d98c4a');
     case 'ring':
       return last === 'h' ? rect(-0.05, -0.42, 0.1, 0.84, 0.04, '#d9b35c') : rect(-0.42, -0.05, 0.84, 0.1, 0.04, '#d9b35c');
-    case 'big':
-      disc(2.3, 2.6, 2.2, '#c98a55');
-      disc(1.6, 2.1, 0.25, '#2c1c1c');
-      disc(3, 2.1, 0.25, '#2c1c1c');
-      return;
   }
 }
 /** 블록 그림이 없을 때의 색 */

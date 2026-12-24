@@ -794,7 +794,8 @@ class Game implements GameHandle, PointerHost {
     const q = this.toCell(p);
     if (d.what === 'part') {
       d.x = q.x;
-      d.y = q.y - (p.touch ? 1.1 : 0);
+      // 놓여 있던 부품은 손가락 밑 그대로, 새 부품은 조금 띄워서
+      d.y = q.y - (p.touch && !d.from ? 1.1 : 0);
       let best: XY | null = null;
       let dist = 0.95;
       for (const s of d.spots) {

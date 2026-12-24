@@ -161,15 +161,14 @@ export function bindPointer(root: HTMLElement, track: PointerTrack, host: Pointe
     }
   });
   on('pointermove', (e) => {
+    // 왼쪽을 누른 채 오른쪽을 누르면 pointerdown 이 아니라 pointermove 로 온다
+    if (e.button === 2 && e.buttons & 2 && track.rotate(1)) return;
     if (track.active === null) host.hover(e.clientX, e.clientY);
     else track.move(e.pointerId, e.clientX, e.clientY);
   });
   on('pointerup', (e) => track.up(e.pointerId, e.clientX, e.clientY));
   on('pointercancel', (e) => track.cancel(e.pointerId));
   on('lostpointercapture', (e) => track.cancel(e.pointerId));
-  on('mousedown', (e) => {
-    if (e.button === 2 && track.rotate(1)) e.preventDefault();
-  });
   on('contextmenu', (e) => e.preventDefault());
   on('wheel', (e) => {
     if (!track.dragging) return;

@@ -26,9 +26,7 @@ const time = (ms: number): string => {
 export function clearCard(r: ClearReport, par: number | undefined, host: GameHost, sp: Sprites, acts: CardActs): Card {
   const pic = (name: string, size: number) => {
     const cv = canvas('');
-    const q = sp.size(name) ?? { w: 80, h: 90, ox: 0, oy: 0 };
-    const k = (size * 0.98) / Math.max(q.w, q.h);
-    paintCanvas(cv, size, size, (g) => sp.draw(g, name, (size - q.w * k) / 2 + q.ox * k, (size - q.h * k) / 2 + q.oy * k, 128 * k));
+    paintCanvas(cv, size, size, (g) => sp.fit(g, name, size));
     return cv;
   };
   const low = window.innerHeight < 500;

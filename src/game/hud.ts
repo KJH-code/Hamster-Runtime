@@ -6,7 +6,7 @@ import { poseCells } from '../core/reach';
 import type { Part } from '../core/types';
 import type { GameHost } from './contract';
 import { btn, canvas, el, icon, paintCanvas } from './dom';
-import { bounds, drawPart, type Pieces } from './draw';
+import { bounds, drawPartIcon, type Pieces } from './draw';
 import type { GameLayout } from './layout';
 import type { Sprites } from './sprites';
 
@@ -162,9 +162,19 @@ export class Hud {
       while (size > (low ? 50 : 72) && need(size) > h) size -= 2;
       for (const t of this.tiles) this.sizeTile(t, t.item.type === 'mino' ? size : size * 0.56, t.item.type === 'mino' ? size * 0.78 : size * 0.56);
     } else {
+      // 한 줄과 두 줄(블록 위, 부품 아래) 중 칸이 더 커지는 쪽. 그래도 넘치면 옆으로 민다
       const h = l.tray.h - 62;
-      for (const t of this.tiles) this.sizeTile(t, t.item.type === 'mino' ? h * 1.12 : h * 0.8, h);
+      const w = l.tray.w - 18;
+      const one = Math.min(h, (w - (nM + nP) * 4 - (nP ? 30 : 0)) / (nM * 1.12 + nP * 0.8));
+      const twoM = nM && nP ? Math.min(h * 0.54, (w - nM * 4) / nM / 1.12) : 0;
+      const two = twoM > one;
+      const sM = Math.max(54, two ? twoM : one);
+      const sP = two ? Math.max(44, Math.min(h * 0.44, (w - nP * 4) / nP)) : sM * 0.8;
+      this.scroll.classList.toggle('two', two);
+      for (const t of this.tiles) t.item.type === 'mino' ? this.sizeTile(t, sM * 1.12, sM) : this.sizeTile(t, sP, two ? sP : sM);
     }
+    this.scroll.classList.toggle('over-x', this.overflow() === 'x');
+    this.scroll.classList.toggle('over-y', this.overflow() === 'y');
     this.queueCv.forEach(({ cv }, k) => {
       const q = this.level.queue[k]!;
       const s = wide ? (low ? 26 : 40) : 26;
@@ -226,10 +236,7 @@ export class Hud {
     }
     if (s.mood !== this.bigSeen && !this.big.hidden) {
       this.bigSeen = s.mood;
-      const name = art.big(s.mood);
-      const size = this.sp.size(name) ?? { w: 640, h: 640, ox: 0, oy: 0 };
-      const k = this.bigSize / Math.max(size.w, size.h);
-      paintCanvas(this.big, size.w * k, size.h * k, (g) => this.sp.draw(g, name, size.ox * k, size.oy * k, 128 * k));
+      paintCanvas(this.big, this.bigSize, this.bigSize, (g) => this.sp.big(g, s.mood, this.bigSize));
       restart(this.big, 'bounce');
     }
   }
@@ -252,7 +259,11 @@ export class Hud {
       const w = parseFloat(t.el.style.width) - 6;
       const h = parseFloat(t.el.style.height) - 6;
       paintCanvas(t.cv, w, h, (g) => {
-        if (item.type === 'part') return drawPart(g, this.sp, s.part(item), w / 2, h / 2, Math.min(w, h) * 0.8);
+        if (item.type === 'part') {
+          const q = Math.min(w, h);
+          g.translate((w - q) / 2, (h - q) / 2);
+          return drawPartIcon(g, this.sp, s.part(item), q);
+        }
         const r = s.rot[item.id] ?? 0;
         const b = bounds(poseCells(item.id, r));
         const c = Math.min((w - 8) / Math.max(3.3, b.w + 0.1), (h - 8) / Math.max(2.9, b.h + 0.1));
@@ -261,10 +272,8 @@ export class Hud {
     });
     const icons = (cv: HTMLCanvasElement, name: string, size: number, alpha = 1) =>
       paintCanvas(cv, size, size, (g) => {
-        const q = this.sp.size(name) ?? { w: 80, h: 90, ox: 0, oy: 0 };
-        const k = (size * 0.98) / Math.max(q.w, q.h);
         g.globalAlpha = alpha;
-        this.sp.draw(g, name, (size - q.w * k) / 2 + q.ox * k, (size - q.h * k) / 2 + q.oy * k, 128 * k);
+        this.sp.fit(g, name, size);
       });
     this.seedCv.forEach((cv, k) => {
       const on = s.seeds.has(k);

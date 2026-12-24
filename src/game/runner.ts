@@ -173,7 +173,7 @@ export class Runner {
       if (a.pos === i) {
         out.cells++;
         this.run++;
-        if (i >= goalOf(a.trace)) this.gap = GAP;
+        if (i >= goalOf(a.trace) && a.trace.outcome === 'home') this.gap = GAP;
       }
     }
     return out;
