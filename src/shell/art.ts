@@ -11,7 +11,8 @@ interface Sheet {
 }
 interface Atlas {
   manifest: AtlasManifest;
-  sheets: Sheet[];
+  /** 쓰는 시트만 그때 불러온다 */
+  sheet(i: number): Promise<Sheet>;
 }
 
 let atlas: Promise<Atlas | null> | null = null;
@@ -28,20 +29,23 @@ function image(url: string): Promise<Sheet> {
 function loadAtlas(): Promise<Atlas | null> {
   return (atlas ??= fetch('art/atlas.json')
     .then((r) => (r.ok ? (r.json() as Promise<AtlasManifest>) : null))
-    .then(async (manifest) => {
+    .then((manifest) => {
       if (!manifest) return null;
-      const sheets = await Promise.all(manifest.sheets.map((s) => image(s.startsWith('art/') ? s : `art/${s}`)));
-      return { manifest, sheets };
+      const got = new Map<number, Promise<Sheet>>();
+      const sheet = (i: number) => {
+        if (!got.has(i)) got.set(i, image(`art/${manifest.sheets[i]!}`));
+        return got.get(i)!;
+      };
+      return { manifest, sheet };
     })
     .catch(() => null));
 }
 
-function crop(a: Atlas, name: string): { el: HTMLElement; w: number; h: number; ox: number; oy: number } | null {
+async function crop(a: Atlas, name: string): Promise<{ el: HTMLElement; w: number; h: number; ox: number; oy: number } | null> {
   const s = a.manifest.sprites[name];
   if (!s) return null;
   const [sheet, x, y, w, hh, ox, oy] = s;
-  const sh = a.sheets[sheet];
-  if (!sh) return null;
+  const sh = await a.sheet(sheet);
   const el = h('i', { class: 'spr' });
   el.style.backgroundImage = `url("${sh.url}")`;
   el.style.backgroundSize = `${(sh.w / w) * 100}% ${(sh.h / hh) * 100}%`;
@@ -52,8 +56,8 @@ function crop(a: Atlas, name: string): { el: HTMLElement; w: number; h: number; 
 /** 상자 안에 비율을 지켜 채운다. 크기는 CSS(cls)가 정한다 */
 export function sprite(name: string, cls: string, ...fallback: Node[]): HTMLElement {
   const box = h('span', { class: `art ${cls}`, 'aria-hidden': 'true' }, ...(fallback.length ? fallback : [h('i', { class: 'fb' })]));
-  void loadAtlas().then((a) => {
-    const c = a && crop(a, name);
+  void loadAtlas().then(async (a) => {
+    const c = a && (await crop(a, name));
     if (!c) return;
     c.el.style.aspectRatio = `${c.w} / ${c.h}`;
     // 상자보다 넓은 그림은 폭에, 높은 그림은 높이에 맞춘다
@@ -70,20 +74,20 @@ export function sprite(name: string, cls: string, ...fallback: Node[]): HTMLElem
 }
 
 /** 한 칸(128px) 정사각형 위에 앵커(가운데)를 맞춰 겹친다: 햄스터 + 모자 */
-function stack(cls: string, names: string[], fallback: Node[]): HTMLElement {
+function stack(cls: string, names: string[], fallback: Node[], cell = 128): HTMLElement {
   const box = h('span', { class: `art ${cls}`, 'aria-hidden': 'true' }, ...fallback);
-  void loadAtlas().then((a) => {
+  void loadAtlas().then(async (a) => {
     if (!a) return;
-    const layers = names.map((n) => crop(a, n));
+    const layers = await Promise.all(names.map((n) => crop(a, n)));
     if (!layers[0]) return;
     const els = layers.flatMap((c) => {
       if (!c) return [];
       Object.assign(c.el.style, {
         position: 'absolute',
-        left: `${50 - (c.ox / 128) * 100}%`,
-        top: `${50 - (c.oy / 128) * 100}%`,
-        width: `${(c.w / 128) * 100}%`,
-        height: `${(c.h / 128) * 100}%`,
+        left: `${50 - (c.ox / cell) * 100}%`,
+        top: `${50 - (c.oy / cell) * 100}%`,
+        width: `${(c.w / cell) * 100}%`,
+        height: `${(c.h / cell) * 100}%`,
       });
       return [c.el];
     });
@@ -106,6 +110,12 @@ export function ham(kind: 'normal' | 'tiny' | 'big' | 'brave', color: 0 | 1, hat
   const names = [art.ham(kind, color, 'idle')];
   if (hat) names.push(art.hat(hat, 'front'));
   return stack(`ham ${cls}`, names, [fbHam(color, kind, hat)]);
+}
+/** 옷장의 큰 햄스터: 한 칸 512px 그림 + 같은 구도의 모자 */
+export function dressed(hat: HatId | null, cls: string): HTMLElement {
+  const names = [art.dressHam()];
+  if (hat) names.push(art.dressHat(hat));
+  return stack(`ham ${cls}`, names, [ham('normal', 0, hat, 'fill')], 512);
 }
 export const bigHam = (cls: string): HTMLElement => sprite(art.big('cheer'), cls, fbHam(0, 'normal', null));
 export const hatIcon = (hat: HatId): HTMLElement => sprite(art.hat(hat, 'front'), 'hat-icon', h('i', { class: `fbhat h-${hat}` }));

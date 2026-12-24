@@ -1,7 +1,7 @@
 import type { HatId, Room, Skin } from '../../art/names';
 import { SHOP, shopItem, type ShopItem, type ShopKind } from '../../data/shop';
 import type { Look } from '../../game/contract';
-import { blockPic, ham, hatIcon, paintRoom, seedPic } from '../art';
+import { blockPic, dressed, hatIcon, paintRoom, seedPic } from '../art';
 import { header, seedChip } from '../common';
 import { button, h } from '../dom';
 import type { Nav, Screen } from '../nav';
@@ -52,7 +52,7 @@ export function wardrobeScreen(nav: Nav): Screen {
     const stage = h(
       'section',
       { class: 'stage' },
-      ham('normal', 0, look.hat, 'dressed'),
+      dressed(look.hat, 'dressed'),
       blockPic(look.skin, 'sample'),
     );
     paintRoom(stage, look.room);

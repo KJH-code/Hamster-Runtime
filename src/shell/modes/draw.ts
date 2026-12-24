@@ -13,7 +13,7 @@ let atlas: Atlas | null = null;
 let loading: Promise<Atlas> | null = null;
 export function withAtlas(then: () => void): void {
   if (atlas) return;
-  loading ??= loadAtlas();
+  loading ??= loadAtlas('art/');
   void loading.then((a) => {
     atlas = a;
     then();
@@ -45,7 +45,7 @@ export const HOUSE_COLORS = { red: '#c96a62', blue: '#6590c4' };
 /** 그림이 있으면 그리고 true. (x,y) = 칸 왼쪽 위 */
 function sprite(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, s: number, flip = false): boolean {
   if (!atlas?.has(name)) return false;
-  atlas.draw(ctx, name, flip ? x + s : x, y, s / CELL_PX, { flip });
+  atlas.draw(ctx, name, x, y, s / CELL_PX, { flip });
   return true;
 }
 
@@ -230,7 +230,7 @@ function cat(ctx: CanvasRenderingContext2D, c: Cat, s: number, ox: number, oy: n
   const y = oy + c.y * s;
   const right = c.look === 'right';
   if (atlas?.has(art.cat('sit'))) {
-    atlas.draw(ctx, art.cat('sit'), right ? x + 2 * s : x, y, s / CELL_PX, { flip: right });
+    atlas.draw(ctx, art.cat('sit'), x, y, s / CELL_PX, { flip: right });
     return;
   }
   const head = right ? 1.45 : c.look === 'left' ? 0.55 : 1;
