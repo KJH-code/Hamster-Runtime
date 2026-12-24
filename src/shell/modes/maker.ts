@@ -29,9 +29,6 @@ const LOOKS: [CatLook, string][] = [['left', '왼쪽 보기'], ['right', '오른
 const KIND_NAMES: Record<HamKind, string> = { normal: '보통', tiny: '꼬맹이', big: '뚱이', brave: '용감이' };
 const linkOf = (code: string): string => `${location.origin}${location.pathname}#m=${code}`;
 
-/** 배치가 오지 않는 자리표시 화면에서 시험할 때 넣는 값 */
-const trialLayout = (): Layout | undefined => (window as { __hrTrialLayout?: Layout }).__hrTrialLayout;
-
 const sceneOf = (d: M.Draft): Scene => ({
   ...d,
   inlets: Object.fromEntries([...d.queue].reverse().map((q) => [q.inject, q.color === 'red' ? 0 : 1])),
@@ -359,7 +356,7 @@ function open(kit: Kit, back: () => void): () => void {
         next: null,
         exit: () => mount('try'),
         cleared: (r) => {
-          const layout = r.layout ?? trialLayout();
+          const { layout } = r;
           if (r.seeds.length < M.SEEDS) message = '씨앗까지 먹어야 공유할 수 있어요';
           else if (!layout) message = '배치를 받지 못했어요';
           else {
