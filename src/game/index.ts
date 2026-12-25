@@ -447,6 +447,8 @@ class Game implements GameHandle, PointerHost {
       return;
     }
     if (this.card) return this.cardKey(a);
+    // 클리어하고 카드가 뜨기까지: 사라진 손의 블록에 하려던 키가 놓인 블록을 집거나 판을 나가게 하지 않는다
+    if (this.partyAt !== null && this.cardDue && (a.t === 'arrow' || a.t === 'drop' || a.t === 'rotate' || a.t === 'cancel')) return;
     if (this.pop) {
       const { light, keys } = this.pop;
       if (keys?.(a)) return;
@@ -990,7 +992,10 @@ class Game implements GameHandle, PointerHost {
     if (this.best && this.isLifted()) return false;
     this.track.release();
     this.drag = null;
-    if (this.session.held) this.putDown(false);
+    if (this.session.held) {
+      this.keys.clear();
+      this.putDown(false);
+    }
     return this.runner.cleared;
   }
   private party(now: number): void {

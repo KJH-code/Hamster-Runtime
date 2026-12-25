@@ -393,6 +393,34 @@ async function hold(browser) {
   assert.deepEqual(minoAt(await t.layout()), [extra, ...goal]);
   assert.equal((await t.reports())[0].pieces, 2);
   step('키보드로 든 채 전원 귀가 = 클리어, 판은 그대로');
+  // 클리어 직후: 손의 블록에 하려던 키가 놓인 블록을 집거나 판을 나가지 않는다
+  const again = async () => {
+    await t.page.evaluate(() => { window.dev.game.destroy(); window.dev.reports.length = 0; window.dev.open(); });
+    await t.page.waitForFunction(() => window.dev.game.game);
+    await t.wait(300);
+    await freeze();
+    await k('1', 'x', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Space', '1');
+  };
+  for (const keys of [['ArrowLeft', 'Space'], ['x', 'Space'], ['Escape'], null]) {
+    await again();
+    if (!keys) await t.page.keyboard.down('ArrowLeft'); // 꾹 누르던 중
+    await thaw();
+    await t.page.waitForFunction(() => window.dev.reports.length > 0);
+    for (const key of keys ?? ['Space']) await t.page.keyboard.press(key);
+    await t.until(`${keys ?? '꾹 ←'} 뒤에도 카드`, () => t.shown('.g-card'));
+    if (!keys) await t.page.keyboard.up('ArrowLeft');
+    assert.deepEqual(minoAt(await t.layout()), goal);
+    assert.equal(await t.held(), null);
+    assert.deepEqual(await t.log(), []);
+  }
+  step('클리어 직후 누른 키가 정답 블록을 건드리지 않는다');
+  await t.wait(400);
+  await k('Escape');
+  await t.page.evaluate(() => { window.dev.game.destroy(); window.dev.reports.length = 0; window.dev.open(); });
+  await t.page.waitForFunction(() => window.dev.game.game);
+  await t.wait(300);
+  await k('1', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Space', '1', 'x', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Space');
+  await t.until('다시 두 개로 클리어', () => t.shown('.g-card'));
   // 이미 깬 판을 고칠 때는 집은 블록을 빼앗지 않는다
   await t.wait(400);
   await k('Escape');
@@ -438,7 +466,7 @@ async function hold(browser) {
 /** 작은 화면: 넘친 트레이를 마우스만으로 넘기고, 정보줄이 겹치지 않는다 */
 async function small(browser) {
   let last;
-  for (const [width, height, level] of [[800, 600, 'busy'], [360, 640, 'busy']]) {
+  for (const [width, height, level] of [[800, 600, 'busy'], [360, 640, 'busy'], [360, 640, '6-6-grand-machine']]) {
     if (last) await last.close();
     const t = (last = await open(browser, { viewport: { width, height } }, level));
     const hidden = () => t.page.evaluate(() => {
@@ -468,6 +496,15 @@ async function small(browser) {
       left = left.filter((id) => now.has(id));
     }
     assert.deepEqual(left, [], `${width}×${height} 더 보기`);
+    // 끝까지 넘기면 마지막 칸이 버튼에 가리지 않는다
+    await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await t.page.mouse.wheel(0, 4000);
+    await t.wait(60);
+    const covered = await t.page.evaluate(() => {
+      const m = document.querySelector('.g-more').getBoundingClientRect();
+      return [...document.querySelectorAll('.g-tile')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom; }).map((e) => e.dataset.id);
+    });
+    if (width < height) assert.deepEqual(covered, [], `${width}×${height}: 버튼이 칸을 가린다`);
     assert.deepEqual(t.errors, []);
     step(`${width}×${height}: 가려진 ${start.length}개를 휠로도, 더 보기로도 꺼낸다`);
   }

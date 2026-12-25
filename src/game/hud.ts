@@ -191,6 +191,7 @@ export class Hud {
       this.scroll.classList.toggle('two', two);
       for (const t of this.tiles) t.item.type === 'mino' ? this.sizeTile(t, sM * 1.12, sM) : this.sizeTile(t, sP, two ? sP : sM);
     }
+    this.scroll.classList.remove('over-x'); // 버튼 자리로 준 여백까지 재지 않게
     this.markMore();
     this.paintQueue(wide && !low ? 40 : 26);
     const used = wide ? Array.from(this.info.children).filter((c) => c !== this.big).reduce((a, c) => Math.max(a, (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight), 0) : 1e9;

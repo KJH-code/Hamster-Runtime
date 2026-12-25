@@ -179,6 +179,8 @@
 /* 넘친 트레이 넘기기: 오른쪽 끝(가로) 또는 아래 끝(세로)에 뜬다 */
 .g-more { position: absolute; z-index: 1; right: 0; top: calc(50% - 46px); width: 30px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .g-more::before { content: ''; position: absolute; left: calc(50% - 8px); top: calc(50% - 6px); width: 12px; height: 12px; border: solid var(--head, #edd79a); border-width: 4px 4px 0 0; border-radius: 3px; rotate: 45deg; animation: g-more 1.1s ease-in-out infinite alternate; }
+/* 끝까지 밀면 마지막 칸이 버튼 밑에서 나온다 */
+.g-scroll.over-x .g-group:last-child, .g-scroll.over-x.two .g-group { padding-right: 28px; }
 .g-more.down { position: relative; right: auto; top: auto; align-self: center; flex: none; width: 60px; height: 22px; margin: -6px 0; }
 .g-more.down::before { rotate: 135deg; top: 0; }
 .g-more.back::before { rotate: 225deg; }
