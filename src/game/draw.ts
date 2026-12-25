@@ -5,7 +5,7 @@
 import { art, type HatId, type Skin } from '../art/names';
 import type { Board, Placed } from '../core/board';
 import { findDef } from '../core/board';
-import type { HamTrace, WaitWhy, XY } from '../core/contract';
+import type { Cat, HamTrace, WaitWhy, XY } from '../core/contract';
 import type { Level } from '../core/level';
 import { catSight } from '../core/live';
 import { computeLinks, type Links } from '../core/links';
@@ -707,15 +707,8 @@ export class Scene {
       const run = Math.min(1, Math.max(0, (this.catRun.get(k) ?? 0) + (away ? dt * 1.5 : -dt * 5)));
       this.catRun.set(k, run);
       if (run >= 1) return;
-      const cy = this.py(cat.y + 0.5);
       const right = cat.look === 'right';
-      if (run > 0) {
-        // 보던 쪽과 반대로 달아난다
-        const d = right ? -1 : 1;
-        const pose = `run${Math.floor(f.now / 70) % 4}` as 'run0';
-        const hop = Math.abs(Math.sin(run * 14)) * 0.18;
-        return this.sprites.mid(ctx, art.cat(pose), this.px(cat.x + 1 + d * run * 3.2), cy - hop * this.c, this.c, { flip: d > 0, alpha: 1 - smooth((run - 0.55) / 0.45) }, 2, 1);
-      }
+      if (run > 0) return this.paintFleeing(ctx, cat, run, f.now);
       const angry = mad !== null && mad.y === cat.y;
       const beat = Math.floor(f.now / 2600 + k * 0.5) % 4;
       const flip = right || (cat.look === 'both' && beat >= 2);
@@ -726,6 +719,25 @@ export class Scene {
       ctx.translate(0, -this.c * 0.5);
       this.sprites.mid(ctx, art.cat(angry ? 'angry' : beat % 2 ? 'look' : 'sit'), 0, 0, this.c, { flip }, 2, 1);
       ctx.restore();
+    });
+  }
+
+  /** 보던 쪽과 반대로 달아난다 */
+  private fleeX(cat: Cat, run: number): number {
+    return this.px(cat.x + 1 + (cat.look === 'right' ? -1 : 1) * run * 3.2);
+  }
+  private paintFleeing(ctx: Ctx, cat: Cat, run: number, now: number): void {
+    const pose = `run${Math.floor(now / 70) % 4}` as 'run0';
+    const hop = Math.abs(Math.sin(run * 14)) * 0.18;
+    this.sprites.mid(ctx, art.cat(pose), this.fleeX(cat, run), this.py(cat.y + 0.5 - hop), this.c, { flip: cat.look !== 'right', alpha: 1 - smooth((run - 0.55) / 0.45) }, 2, 1);
+  }
+  /** 달아나다 화면의 left ~ right 밖으로 나간 고양이들. 판 캔버스에서 잘린 나머지를 창 전체 캔버스에 그린다 */
+  escaping(left: number, right: number): ((ctx: Ctx, now: number) => void)[] {
+    return (this.level.cats ?? []).flatMap((cat, k) => {
+      const run = this.catRun.get(k) ?? 0;
+      const x = this.fleeX(cat, run);
+      if (run <= 0 || run >= 1 || (x - this.c * 1.4 >= left && x + this.c * 1.4 <= right)) return [];
+      return [(ctx: Ctx, now: number) => this.paintFleeing(ctx, cat, run, now)];
     });
   }
 

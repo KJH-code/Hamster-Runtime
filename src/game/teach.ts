@@ -3,7 +3,7 @@ import { buildFixed, type Level } from '../core/level';
 import { evaluate, gearCells } from '../core/live';
 import { poseCells } from '../core/reach';
 import { DEMOS, type Demo } from './demos';
-import { btn, canvas, el, icon, keycap, paintCanvas } from './dom';
+import { btn, canvas, el, icon, keycap, paintCanvas, ratio } from './dom';
 import { bounds, Scene, type Look, type Pieces } from './draw';
 import { Fx } from './fx';
 import type { KeyAction } from './input-key';
@@ -45,11 +45,7 @@ class DemoPlayer {
     this.scene.frame = false;
     this.scene.post = this.scene.bar = 0;
     this.runner = new Runner(level.h);
-    const c = this.cell();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    // 기기 px 에 맞춰야 칸 사이에 실금이 없다
-    const snap = (v: number) => Math.round(v * dpr) / dpr;
-    this.scene.place(snap((this.width() - 4 * c) / 2), snap(1.1 * c), c, dpr);
+    this.place();
     // 앞 장면에서 옮긴 블록이 놓인다
     if (from >= 0 && this.demo.scenes[from]!.held) {
       const p = board.placed[board.placed.length - 1];
@@ -59,8 +55,15 @@ class DemoPlayer {
     this.startAt = now;
     this.doneAt = null;
   }
+  private place(): void {
+    const c = this.cell();
+    const dpr = ratio();
+    // 기기 px 에 맞춰야 칸 사이에 실금이 없다
+    const snap = (v: number) => Math.round(v * dpr) / dpr;
+    this.scene.place(snap((this.width() - 4 * c) / 2), snap(1.1 * c), c, dpr);
+  }
   private cell(): number {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = ratio();
     return Math.round((this.size / 7.2) * dpr) / dpr;
   }
   private width(): number {
@@ -68,6 +71,8 @@ class DemoPlayer {
   }
   frame(now: number): void {
     if (this.k < 0) this.open(0, now);
+    // 떠 있는 동안 브라우저를 확대·축소하거나 다른 모니터로 옮길 수 있다
+    if (this.scene.dpr !== ratio()) this.place();
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     const { held } = this.demo.scenes[this.k]!;

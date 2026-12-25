@@ -41,8 +41,10 @@ export function canvas(cls: string): HTMLCanvasElement {
   c.setAttribute('aria-hidden', 'true');
   return c;
 }
+/** 캔버스를 그리는 배율. 브라우저를 확대·축소하면 바뀐다 */
+export const ratio = (): number => Math.min(2, window.devicePixelRatio || 1);
 export function paintCanvas(cv: HTMLCanvasElement, w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void): void {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = ratio();
   const W = Math.max(1, Math.round(w * dpr));
   const H = Math.max(1, Math.round(h * dpr));
   if (cv.width !== W || cv.height !== H) {

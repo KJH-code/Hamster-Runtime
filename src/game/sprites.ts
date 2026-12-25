@@ -81,7 +81,8 @@ export class Sprites {
   }
   private drawReady(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, c: number): boolean {
     const q = this.size(name);
-    if (!q || c <= 0) return false;
+    // 아직 못 받은 그림 대신 나오는 표시를 줄여 두면, 나중에 받아도 그대로 남는다
+    if (!q || c <= 0 || !this.atlas!.loaded(name)) return false;
     // 줄여 둔 크기의 1/2 ~ 1 배로만 쓰이게 반씩 작은 것을 따로 둔다
     const want = c * this.live!.dpr;
     let cell = this.live!.cell;

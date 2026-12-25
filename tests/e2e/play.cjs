@@ -1,6 +1,6 @@
 /**
  * 실제 입력으로 판을 깨 본다: 키보드만 / 마우스만 / 터치만.
- *   node tests/e2e/play.cjs [key|mouse|touch|edges|hold|small|help|burrow|light]
+ *   node tests/e2e/play.cjs [key|mouse|touch|edges|hold|small|help|burrow|light|paint]
  * playwright 는 저장소 의존성이 아니다. NODE_PATH 로 보이는 것을 쓴다.
  * 상태는 window.dev 로 읽기만 하고, 조작은 모두 진짜 이벤트로 보낸다.
  */
@@ -29,9 +29,10 @@ async function serve() {
   throw new Error('개발 서버가 안 떴다');
 }
 
-async function open(browser, opts, level) {
+async function open(browser, opts, level, before) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
+  await before?.(page);
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -686,12 +687,89 @@ async function light(browser) {
   return last;
 }
 
+/** 나눠 그리고 미리 줄여 두느라 빠지거나 남는 그림이 없는가 */
+async function paint(browser) {
+  const wide = { viewport: { width: 1280, height: 720 } };
+  // 판 끝의 고양이는 기둥을 넘어 달아난다. 판 캔버스 끝에서 잘리면 안 된다
+  let t = await open(browser, wide, '2-5-brave');
+  await t.page.keyboard.press('Escape');
+  await t.wait(300);
+  for (const look of ['left', 'right']) {
+    const r = await t.page.evaluate((look) => {
+      const g = window.dev.game.game;
+      cancelAnimationFrame(g.raf);
+      const now = performance.now();
+      const x = look === 'left' ? g.level.w - 2 : 0;
+      g.level.cats.splice(0, 9, { x, y: 4, look });
+      g.world = { ...g.world, shooed: new Set([0]) };
+      g.scene.catRun.set(0, 0.4);
+      g.scene.lastNow = now;
+      g.render(now, 0);
+      const box = g.cv.getBoundingClientRect();
+      const count = (cv, x) => {
+        const d = cv.getContext('2d').getImageData(x, Math.round(g.scene.py(3.5)), 30, Math.round(g.scene.c * 1.6)).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 150) n++;
+        return n;
+      };
+      const edge = look === 'left' ? Math.round(box.right) : Math.round(box.left) - 30;
+      return { on: !g.skyCv.hidden, out: count(g.skyCv, edge), twice: count(g.skyCv, look === 'left' ? edge - 32 : edge + 32) };
+    }, look);
+    assert.ok(r.on && r.out > 300, `${look}: 달아나는 고양이가 판 캔버스 끝에서 잘린다 ${JSON.stringify(r)}`);
+    assert.equal(r.twice, 0, `${look}: 고양이가 판 위에 두 번 그려진다`);
+  }
+  step('판 끝의 고양이가 잘리지 않고 달아난다');
+  await t.close();
+  // 시연 창을 띄운 채 브라우저를 확대한다
+  t = await open(browser, wide, '2-5-brave');
+  const cdp = await t.page.context().newCDPSession(t.page);
+  const solid = () => t.page.evaluate(() => {
+    const cv = document.querySelector('.g-demo-cv');
+    const c = cv.width / 5.4;
+    return cv.getContext('2d').getImageData(Math.round(c * 4.55), Math.round(c * 1.4), 1, 1).data[3];
+  });
+  assert.ok((await solid()) > 200, '시연 창의 판 바탕');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 576, deviceScaleFactor: 1.25, mobile: false });
+  await t.wait(150);
+  assert.equal(await t.page.evaluate(() => devicePixelRatio), 1.25);
+  assert.ok((await solid()) > 200, '확대하면 시연 창의 층만 작아진다');
+  step('시연 창이 떠 있을 때 확대해도 그대로');
+  await t.close();
+  // 스킨을 한 번 못 받았다가 다음에 받는다
+  let block = true;
+  t = await open(browser, wide, '1-1-first-drop&skin=ice', (page) => page.route('**/skin-ice.webp*', (r) => (block ? r.abort() : r.continue())));
+  const pink = async () => {
+    await t.page.keyboard.press('1');
+    await t.wait(200);
+    await t.page.keyboard.press('Space');
+    return t.page.evaluate(async () => {
+      let n = 0;
+      for (let k = 0; k < 16; k++) {
+        await new Promise(requestAnimationFrame);
+        const { cv } = window.dev.game.game;
+        const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        for (let i = 0; i < d.length; i += 4) if (d[i] === 255 && d[i + 1] === 79 && d[i + 2] === 163) n++;
+      }
+      return n;
+    });
+  };
+  assert.ok((await pink()) > 0, '못 받으면 표시가 나온다');
+  block = false;
+  t.errors.length = 0;
+  await t.page.evaluate(() => { window.dev.game.destroy(); window.dev.open(); });
+  await t.page.waitForFunction(() => window.dev.game.game);
+  await t.wait(300);
+  assert.equal(await pink(), 0, '다시 받았는데도 떨어지는 블록이 분홍이다');
+  step('못 받았던 스킨을 다시 받으면 제 그림으로');
+  return t;
+}
+
 (async () => {
   const server = await serve();
   let bad = 0;
   const browser = await chromium.launch();
   try {
-    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges, hold, small, help, burrow, light })) {
+    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges, hold, small, help, burrow, light, paint })) {
       if (only && only !== name) continue;
       console.log(name);
       try {

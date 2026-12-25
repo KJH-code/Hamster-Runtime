@@ -1184,17 +1184,29 @@ class Game implements GameHandle, PointerHost {
     scene.draw(ctx, f);
     from(0, 0);
     this.fx.draw(ctx);
-    this.paintSky(dpr);
+    this.paintSky(now, off, dpr);
     this.paintHand(f, dpr);
     this.guide?.frame(cue, now);
     this.syncHud(now);
   }
-  private paintSky(dpr: number): void {
-    const { skyCv, skyCtx: g, scene } = this;
-    skyCv.hidden = !this.fx.aloft;
+  private paintSky(now: number, off: XY, dpr: number): void {
+    const { skyCv, skyCtx: g, scene, cv, at } = this;
+    const cats = scene.escaping(at.x, at.x + cv.width / dpr);
+    skyCv.hidden = !this.fx.aloft && cats.length === 0;
     if (skyCv.hidden) return;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, skyCv.width, skyCv.height);
+    if (cats.length > 0) {
+      // 판 캔버스가 이미 그린 곳은 빼고, 이어지는 바깥만
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, skyCv.width, skyCv.height);
+      g.rect(Math.round(at.x * dpr), Math.round(at.y * dpr), cv.width, cv.height);
+      g.clip('evenodd');
+      g.setTransform(dpr, 0, 0, dpr, Math.round(off.x * dpr), Math.round(off.y * dpr));
+      scene.live(g, () => cats.forEach((paint) => paint(g, now)));
+      g.restore();
+    }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     scene.live(g, () => this.fx.drawSky(g, (x, y, size, rot) => scene.sprites.mid(g, 'seed', x, y, size, { rot })));
   }

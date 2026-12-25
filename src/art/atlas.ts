@@ -29,6 +29,8 @@ export interface Atlas {
   draw(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, scale?: number, opts?: DrawOpts): void;
   /** 목록에 있는 이름인가 (스킨 시트를 아직 안 불렀어도 true) */
   has(name: string): boolean;
+  /** 지금 진짜 그림을 그릴 수 있는가 (시트까지 다 받았는가) */
+  loaded(name: string): boolean;
   /** 그림의 크기와 앵커 위치 (원본 px) */
   size(name: string): { w: number; h: number; ox: number; oy: number } | null;
   /** DOM 용 주소 (blob:). 같은 이름은 한 번만 만든다 */
@@ -145,6 +147,7 @@ export async function loadAtlas(base: string): Promise<Atlas> {
       if (alpha !== 1) ctx.globalAlpha = oldAlpha;
     },
     has: (name) => sprites.has(name),
+    loaded: (name) => !!images[sprites.get(name)?.[0] ?? -1],
     size(name) {
       const s = sprites.get(name);
       return s ? { w: s[3], h: s[4], ox: s[5], oy: s[6] } : null;
