@@ -67,6 +67,10 @@ export class Hud {
   private layout: GameLayout | null = null;
   private seen = '';
   private seedSize = 34;
+  private hamSize = 26;
+  private readonly goals: HTMLElement;
+  /** 넘친 트레이를 한 화면씩 민다. 끝이면 처음으로 */
+  private readonly more = btn('g-more', '더 보기', () => this.page());
   private bigSize = 0;
   private bigSeen = '';
 
@@ -102,7 +106,7 @@ export class Hud {
     });
     const crown = el('div', 'g-count', this.crown, this.count);
     if (level.par !== undefined && !host.wallet) crown.append(el('small', '', `/ ${level.par}`));
-    const goals = el('div', 'g-goals', seeds, crown);
+    const goals = (this.goals = el('div', 'g-goals', seeds, crown));
     if (host.wallet) goals.append(el('div', 'g-count g-money', el('i', 'g-coin'), this.money));
     this.info.append(
       el('nav', 'g-top', button('exit', 'back', '나가기', 'g-small'), sound, button('help', 'help', '도움말', 'g-small')),
@@ -136,7 +140,9 @@ export class Hud {
       group!.append(t);
       this.tiles.push({ item, el: t, cv, key, left, size: 80, drawn: '' });
     });
-    this.tray.append(this.scroll, actions);
+    this.more.tabIndex = -1;
+    this.scroll.addEventListener('scroll', () => this.markMore());
+    this.tray.append(this.scroll, this.more, actions);
   }
   private numberOf(items: TrayItem[], i: number): number {
     return items.slice(0, i + 1).filter((t) => t.type === items[i]!.type).length;
@@ -185,17 +191,27 @@ export class Hud {
       this.scroll.classList.toggle('two', two);
       for (const t of this.tiles) t.item.type === 'mino' ? this.sizeTile(t, sM * 1.12, sM) : this.sizeTile(t, sP, two ? sP : sM);
     }
-    this.scroll.classList.toggle('over-x', this.overflow() === 'x');
-    this.tray.classList.toggle('more', this.overflow() === 'x');
-    this.scroll.classList.toggle('over-y', this.overflow() === 'y');
-    this.queueCv.forEach(({ cv }, k) => {
-      const q = this.level.queue[k]!;
-      const s = wide ? (low ? 26 : 40) : 26;
-      paintCanvas(cv, s, s, (g) => this.sp.ham(g, { kind: q.kind ?? 'normal', color: q.color === 'red' ? 0 : 1 }, 'idle', null, s / 2, s / 2, s * 1.05));
-    });
+    this.markMore();
+    this.paintQueue(wide && !low ? 40 : 26);
     const used = wide ? Array.from(this.info.children).filter((c) => c !== this.big).reduce((a, c) => Math.max(a, (c as HTMLElement).offsetTop + (c as HTMLElement).offsetHeight), 0) : 1e9;
     this.bigSize = Math.min(l.info.w - 30, l.info.h - used - 16, 340);
     this.big.hidden = this.bigSize < 70;
+  }
+  private paintQueue(s: number): void {
+    this.hamSize = s;
+    this.queueCv.forEach(({ cv }, k) => {
+      const q = this.level.queue[k]!;
+      paintCanvas(cv, s, s, (g) => this.sp.ham(g, { kind: q.kind ?? 'normal', color: q.color === 'red' ? 0 : 1 }, 'idle', null, s / 2, s / 2, s * 1.05));
+    });
+  }
+  /** 세로 화면은 목표와 햄스터가 한 줄이다. 목표가 쓰고 남은 폭에 들어가게 */
+  private fitQueue(): void {
+    if (this.layout?.mode !== 'tall') return;
+    const box = this.info.getBoundingClientRect();
+    const room = box.right - 8 - this.goals.getBoundingClientRect().right - 10;
+    // 한 마리 = 그림 + 테두리 4 + 간격 2
+    const s = Math.max(12, Math.min(26, Math.floor(room / this.queueCv.length) - 6));
+    if (s !== this.hamSize) this.paintQueue(s);
   }
   private sizeTile(t: Tile, w: number, h: number): void {
     t.el.style.width = `${w}px`;
@@ -234,6 +250,23 @@ export class Hud {
   scrollBy(d: number): void {
     if (this.overflow() === 'x') this.scroll.scrollLeft += d;
     else this.scroll.scrollTop += d;
+  }
+  private page(): void {
+    this.more.blur();
+    const { scroll } = this;
+    const x = this.overflow() === 'x';
+    const size = x ? scroll.clientWidth : scroll.clientHeight;
+    if (this.more.classList.contains('back')) scroll.scrollTo(0, 0);
+    else this.scrollBy(size * 0.75);
+  }
+  private markMore(): void {
+    const { scroll, more } = this;
+    const over = this.overflow();
+    scroll.classList.toggle('over-x', over === 'x');
+    scroll.classList.toggle('over-y', over === 'y');
+    more.hidden = !over;
+    more.classList.toggle('down', over === 'y');
+    more.classList.toggle('back', over === 'x' ? scroll.scrollLeft + scroll.clientWidth >= scroll.scrollWidth - 2 : scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 2);
   }
   reveal(id: string): void {
     this.tile(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -305,6 +338,7 @@ export class Hud {
       box.classList.toggle('home', k < s.home);
       box.classList.toggle('now', k === s.current);
     });
+    this.fitQueue();
     // 못 누르는 버튼도 눌러 보면 흔들리게 disabled 대신 흐리게만
     for (const [a, can] of [['undo', s.canUndo], ['redo', s.canRedo], ['reset', s.canReset]] as const) this.buttons.get(a)!.classList.toggle('dim', !can);
     this.buttons.get('sound')!.classList.toggle('off', !s.sound);

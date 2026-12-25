@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { daily2Level } from '../src/core/daily2';
+import { rngFrom } from '../src/core/daily';
+import * as M from '../src/core/maker';
 import { emptyDraft, solve } from '../src/core/maker';
+import { MINOS } from '../src/data/minos';
+import { PART_TYPES } from '../src/core/level';
 import { dailyText, decodeMade, encodeMade, madeFromHash, openMade } from '../src/core/share2';
 import type { Level } from '../src/core/level';
 import { verifyLevel } from '../src/core/verify';
@@ -31,6 +35,50 @@ describe('공유 코드', () => {
     expect(decodeMade(encodeMade(d))).toEqual(d);
     expect(() => openMade(encodeMade(d))).toThrow();
   });
+
+  // 편집할 때마다 코드로 저장한다. 편집기가 허락한 초안을 못 읽으면 만든 판을 잃는다
+  it('고양이로 가득 채운 판도 다시 읽는다', () => {
+    let d = emptyDraft(10, 10);
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 10; x += 2) {
+        const e = M.placeCat(d, x, y, 'both');
+        if (!e.ok) throw new Error(e.reason);
+        d = e.draft;
+      }
+    expect(d.cats).toHaveLength(50);
+    expect(decodeMade(encodeMade(d))).toEqual(d);
+  });
+  it('아무렇게나 편집해도 다시 읽는다', () => {
+    let most = 0;
+    for (let k = 0; k < 6; k++) {
+      const rand = rngFrom(`edit-${k}`);
+      const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)]!;
+      let d = emptyDraft(pick(M.WIDTHS), pick(M.HEIGHTS));
+      const cell = () => [Math.floor(rand() * d.w), Math.floor(rand() * d.h)] as const;
+      for (let n = 0; n < 700; n++) {
+        const [x, y] = cell();
+        const dice = rand();
+        const e =
+          dice < 0.3
+            ? M.placeMino(d, { id: pick(MINOS).id, r: Math.floor(rand() * 4), x: x - 1, y: y - 1 })
+            : dice < 0.86
+              ? M.placePart(d, x, y, pick(PART_TYPES))
+              : dice < 0.9
+                ? M.placeCat(d, x, y, pick(['left', 'right', 'both'] as const))
+                : dice < 0.95
+                  ? M.toggleSeed(d, x, y)
+                  : dice < 0.99
+                    ? M.rotateAt(d, x, y)
+                    : M.eraseAt(d, x, y);
+        if (!e.ok) continue;
+        d = e.draft;
+        most = Math.max(most, d.parts.length);
+        if (n % 20 === 0 || n > 690) expect(decodeMade(encodeMade(d)), `${k}-${n}`).toEqual(d);
+      }
+      expect(decodeMade(encodeMade(d)), `${k}`).toEqual(d);
+    }
+    expect(most).toBeGreaterThan(20);
+  }, 60_000);
 
   it('깨진 코드는 거부', () => {
     const code = encodeMade(solved('2026-12-24'));

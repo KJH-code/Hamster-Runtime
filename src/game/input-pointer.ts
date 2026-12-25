@@ -117,6 +117,11 @@ export class PointerTrack {
     this.pending = false;
     if (was === 'drag') this.host.abort();
   }
+  /** 끌던 것을 손에서 뗀다. 남은 움직임과 떼기는 아무 일도 하지 않는다 */
+  release(): void {
+    if (this.phase === 'drag') this.phase = 'dead';
+    this.pending = false;
+  }
   /** 프레임마다: 밀린 움직임을 한 번에, 오래 누름 */
   tick(now: number): void {
     if (this.phase === 'drag' && this.pending) {
@@ -171,10 +176,16 @@ export function bindPointer(root: HTMLElement, track: PointerTrack, host: Pointe
   on('lostpointercapture', (e) => track.cancel(e.pointerId));
   on('contextmenu', (e) => e.preventDefault());
   on('wheel', (e) => {
-    if (!track.dragging) return;
+    const px = e.deltaMode === 0 ? 1 : 40;
+    if (!track.dragging) {
+      // 넘친 트레이는 휠로 민다. 가로로 넘쳤어도 보통 휠은 세로로만 온다
+      if (!host.scrollAxis() || !(e.target as HTMLElement).closest('.g-tray')) return;
+      e.preventDefault();
+      return host.scrollBy((Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * px);
+    }
     e.preventDefault();
     // 트랙패드는 잘게 온다
-    wheel += e.deltaMode === 0 ? e.deltaY : e.deltaY * 40;
+    wheel += e.deltaY * px;
     if (Math.abs(wheel) < 40) return;
     track.rotate(wheel > 0 ? 1 : -1);
     wheel = 0;

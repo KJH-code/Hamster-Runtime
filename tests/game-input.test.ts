@@ -124,6 +124,19 @@ describe('포인터', () => {
     t.up(1, 7, 0);
     expect(log).toEqual(['tap']);
   });
+  it('손에서 떼어 내면 남은 움직임과 떼기는 아무 일도 없다', () => {
+    t.down(1, 0, 0, 0, false, 0);
+    t.move(1, 20, 0);
+    t.release();
+    log.length = 0;
+    t.move(1, 40, 0);
+    t.tick(5000);
+    t.up(1, 40, 0);
+    expect(log).toEqual([]);
+    t.down(1, 0, 0, 0, false, 6000);
+    t.up(1, 0, 0);
+    expect(log).toEqual(['tap']);
+  });
   it('8px 부터 끌기. 움직임은 프레임마다 한 번, 놓을 때 마지막 자리까지', () => {
     t.down(1, 0, 0, 0, false, 0);
     t.move(1, 8, 0);

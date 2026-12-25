@@ -216,8 +216,10 @@ export function walletAfter(st: RunState, money: number, spent: number, seeds: n
   return wallet + rs.reduce((n, r) => n + (r.stipend ?? 0), 0);
 }
 
+/** 고를 보상이 남지 않았으면(블록·부품·유물을 다 모았으면) 바로 다음 층이다 */
 export function clearFloor(st: RunState, money: number, spent: number, seeds: number): RunState {
-  return { ...st, wallet: walletAfter(st, money, spent, seeds), floor: st.floor + 1, cleared: st.cleared + 1, phase: 'reward', offer: drawRewards(st) };
+  const offer = drawRewards(st);
+  return { ...st, wallet: walletAfter(st, money, spent, seeds), floor: st.floor + 1, cleared: st.cleared + 1, phase: offer.length ? 'reward' : 'play', offer };
 }
 
 /** 층 포기: 목숨 -1, 다음 층 (지갑은 그대로) */
@@ -278,8 +280,10 @@ export function parseRun(raw: unknown): RunState | null {
   if (!Array.isArray(r.relics) || !r.relics.every((id) => !!relic(id))) return null;
   if (!Array.isArray(r.offer) || !r.offer.every(isReward)) return null;
   if (r.phase !== 'play' && r.phase !== 'reward' && r.phase !== 'over') return null;
-  if (r.phase === 'play' && r.lives < 1) return null;
-  return r as RunState;
+  // 고를 것이 없는 보상 화면에는 갇힌다
+  const phase = r.phase === 'reward' && !r.offer.length ? 'play' : r.phase;
+  if (phase === 'play' && r.lives < 1) return null;
+  return { ...(r as RunState), phase };
 }
 
 export function parseRogue(raw: unknown): RogueSave {

@@ -25,7 +25,7 @@ npm run single     # 파일 하나짜리 HTML (dist-single/HamsterRuntime.html)
 
 실제 입력으로 하는 시험 (playwright 가 있는 환경):
 ```bash
-node tests/e2e/play.cjs     # 키보드만 / 마우스만 / 터치만으로 한 판 깨기
+node tests/e2e/play.cjs     # 키보드만 / 마우스만 / 터치만으로 한 판 깨기, 작은 화면, 끝없는 굴 (이름을 주면 하나만)
 node tests/e2e/levels.cjs   # 모험 레벨 전부를 마우스로 깨기 (참조 풀이)
 ```
 

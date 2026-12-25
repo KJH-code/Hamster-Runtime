@@ -182,7 +182,8 @@ function open(kit: Kit, back: () => void): void {
     const { level, money } = f;
     markMet([...level.queue.map((q) => `ham:${q.kind ?? 'normal'}:${q.color}`), ...(level.cats?.length ? ['cat'] : [])]);
     const price = R.priceOf(run);
-    let left = 0;
+    /** 이 층을 깨고 저장한 런. 다시 깨서 돈이 더 남으면 지갑만 고친다 */
+    let done: R.RunState | null = null;
     const host: GameHost = {
       ...baseHost(),
       subtitle: `끝없는 굴 · ${run.floor}층`,
@@ -193,10 +194,12 @@ function open(kit: Kit, back: () => void): void {
       cleared: (r) => {
         // 배치가 오지 않으면(자리표시 화면) 참조 풀이 값으로 친다
         const spent = R.layoutPrice(r.layout ?? level.solution!, price);
-        left = R.walletAfter(run, money, spent, r.seeds.length);
-        advance(run, (s) => R.clearFloor(s, money, spent, r.seeds.length));
+        const next = R.clearFloor(run, money, spent, r.seeds.length);
+        if (done && next.wallet <= done.wallet) return;
+        advance(done ?? run, (s) => (done ? { ...s, wallet: next.wallet } : next));
+        done = next;
       },
-      clearExtra: (card) => card.append(coins(left)),
+      clearExtra: (card) => card.append(coins(done?.wallet ?? run.wallet)),
     };
     kit.play(level, host, () => hub('go'));
   }

@@ -1,6 +1,6 @@
 /**
  * 실제 입력으로 판을 깨 본다: 키보드만 / 마우스만 / 터치만.
- *   node tests/e2e/play.cjs [key|mouse|touch]
+ *   node tests/e2e/play.cjs [key|mouse|touch|edges|hold|small|help|burrow]
  * playwright 는 저장소 의존성이 아니다. NODE_PATH 로 보이는 것을 쓴다.
  * 상태는 window.dev 로 읽기만 하고, 조작은 모두 진짜 이벤트로 보낸다.
  */
@@ -10,9 +10,10 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '../..');
-const PORT = 5391;
+const PORT = Number(process.env.PORT ?? 5391); // 나눠서 동시에 돌릴 때는 다르게
 const URL_ = `http://localhost:${PORT}/src/game/dev/game-dev.html`;
 const only = process.argv[2];
+const APP = `http://localhost:${PORT}/`;
 
 async function serve() {
   const p = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
@@ -366,12 +367,255 @@ async function edges(browser) {
   return t;
 }
 
+/** 전원 귀가 = 클리어. 그 순간 다른 블록을 들고 있어도 */
+async function hold(browser) {
+  const t = await open(browser, { viewport: { width: 1280, height: 720 } }, 'first');
+  const k = async (...keys) => {
+    for (const key of keys) {
+      await t.page.keyboard.press(key);
+      await t.wait(40);
+    }
+  };
+  const goal = ['L-tube,1,-1,4'];
+  // 느린 기계에서도 집기 전에 도착하지 않게, 집을 때까지 햄스터를 세워 둔다
+  const freeze = () => t.page.evaluate(() => { const { runner } = window.dev.game.game; const tick = runner.tick; runner.tick = () => tick.call(runner, 0); window.thaw = () => (runner.tick = tick); });
+  const thaw = () => t.page.evaluate(() => void window.thaw());
+  await freeze();
+  // 쓸모없는 블록 하나를 오른쪽에, 그다음 풀이, 그리고 달리는 동안 하나 더 집는다
+  await k('1', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Space');
+  const extra = minoAt(await t.layout())[0];
+  await k('1', 'x', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Space', '1');
+  assert.deepEqual(minoAt(await t.layout()), [extra, ...goal]);
+  assert.equal((await t.held()).defId, 'L-tube');
+  await thaw();
+  await t.until('들고 있어도 클리어', () => t.shown('.g-card'));
+  assert.equal(await t.held(), null);
+  assert.deepEqual(minoAt(await t.layout()), [extra, ...goal]);
+  assert.equal((await t.reports())[0].pieces, 2);
+  step('키보드로 든 채 전원 귀가 = 클리어, 판은 그대로');
+  // 이미 깬 판을 고칠 때는 집은 블록을 빼앗지 않는다
+  await t.wait(400);
+  await k('Escape');
+  const uidAt = (i) => t.page.evaluate((i) => { const g = window.dev.game.game; return g.session.board.placed.filter((p) => !g.sceneFixed.has(p.uid))[i].uid; }, i);
+  const spot = await t.page.evaluate((u) => { const g = window.dev.game.game; const p = g.session.board.placed.find((q) => q.uid === u); const c = p.cells[0]; return [g.scene.px(p.x + c.x + 0.5), g.scene.py(p.y + c.y + 0.5)]; }, await uidAt(0));
+  const m = t.page.mouse;
+  await m.move(...spot);
+  await m.down();
+  await m.move(spot[0] - 30, spot[1] - 60, { steps: 6 });
+  await t.wait(900);
+  assert.equal((await t.held()).defId, 'L-tube');
+  assert.equal(await t.shown('.g-card'), false);
+  const [ox, oy] = await t.mid('[data-act="help"]');
+  await m.move(ox, oy, { steps: 6 });
+  await m.up();
+  await t.until('치우고 다시 클리어', () => t.shown('.g-card'));
+  assert.deepEqual((await t.reports()).map((r) => r.pieces), [2, 1]);
+  step('깬 판을 고치는 동안은 기다린다');
+  // 마우스로 끄는 중에 전원 귀가
+  await t.wait(400);
+  await k('Escape');
+  await t.page.evaluate(() => { window.dev.game.destroy(); window.dev.reports.length = 0; window.dev.open(); });
+  await t.page.waitForFunction(() => window.dev.game.game);
+  await t.wait(300);
+  await freeze();
+  await k('1', 'x', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Space');
+  await m.move(...(await t.mid('[data-id="L-tube"]')));
+  await m.down();
+  await m.move(...(await t.at(4, 3)), { steps: 6 });
+  await t.wait(60);
+  assert.equal((await t.held()).defId, 'L-tube');
+  await thaw();
+  await t.until('끄는 중에도 클리어', () => t.shown('.g-card'));
+  await m.move(...(await t.at(4, 4)), { steps: 3 });
+  await m.up();
+  await t.wait(100);
+  assert.deepEqual(minoAt(await t.layout()), goal);
+  assert.equal(await t.shown('.g-card'), true);
+  step('끄는 중에 전원 귀가 = 클리어, 떼도 놓이지 않는다');
+  return t;
+}
+
+/** 작은 화면: 넘친 트레이를 마우스만으로 넘기고, 정보줄이 겹치지 않는다 */
+async function small(browser) {
+  let last;
+  for (const [width, height, level] of [[800, 600, 'busy'], [360, 640, 'busy']]) {
+    if (last) await last.close();
+    const t = (last = await open(browser, { viewport: { width, height } }, level));
+    const hidden = () => t.page.evaluate(() => {
+      const s = document.querySelector('.g-scroll').getBoundingClientRect();
+      return [...document.querySelectorAll('.g-tile')].filter((e) => { const r = e.getBoundingClientRect(); const x = r.x + r.width / 2; const y = r.y + r.height / 2; return x < s.left || x > s.right || y < s.top || y > s.bottom; }).map((e) => e.dataset.id);
+    });
+    const start = await hidden();
+    assert.ok(start.length, `${width}×${height}: 넘치지 않아 시험이 안 된다`);
+    const box = await t.page.locator('.g-scroll').boundingBox();
+    await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    let left = start;
+    for (let i = 0; i < 40 && left.length; i++) {
+      await t.page.mouse.wheel(0, 40);
+      await t.wait(20);
+      const now = new Set(await hidden());
+      left = left.filter((id) => now.has(id));
+    }
+    assert.deepEqual(left, [], `${width}×${height} 휠`);
+    await t.page.mouse.wheel(0, -4000);
+    await t.wait(60);
+    assert.deepEqual(await hidden(), start);
+    left = start;
+    for (let i = 0; i < 8 && left.length; i++) {
+      await t.page.mouse.click(...(await t.mid('.g-more')));
+      await t.wait(40);
+      const now = new Set(await hidden());
+      left = left.filter((id) => now.has(id));
+    }
+    assert.deepEqual(left, [], `${width}×${height} 더 보기`);
+    assert.deepEqual(t.errors, []);
+    step(`${width}×${height}: 가려진 ${start.length}개를 휠로도, 더 보기로도 꺼낸다`);
+  }
+  await last.close();
+  for (const level of ['6-2-two-floors', '6-4-counter', '6-6-grand-machine']) {
+    if (level !== '6-2-two-floors') await last.close();
+    last = await open(browser, { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true }, level);
+    await last.page.evaluate(() => document.fonts.ready);
+    await last.wait(100);
+    const [a, b] = await last.page.evaluate(() => [document.querySelector('.g-goals').getBoundingClientRect().right, document.querySelector('.g-queue').getBoundingClientRect().left]);
+    assert.ok(a <= b, `${level}: 목표 ${a} 가 햄스터 줄 ${b} 과 겹친다`);
+  }
+  step('360×640: 왕관 숫자와 햄스터 줄이 겹치지 않는다');
+  return last;
+}
+
+/** 도움말의 요소 다시 보기를 키보드로 */
+async function help(browser) {
+  const t = await open(browser, { viewport: { width: 1280, height: 720 } }, 'busy');
+  const k = async (key) => {
+    await t.page.keyboard.press(key);
+    await t.wait(60);
+  };
+  const on = () => t.page.evaluate(() => document.activeElement.textContent);
+  const names = await (await k('/'), t.page.locator('.g-topic').allTextContents());
+  assert.ok(names.length > 3);
+  assert.equal(await on(), names[0]);
+  await k('ArrowRight');
+  assert.equal(await on(), names[1]);
+  await k('Tab');
+  await k('ArrowLeft');
+  await k('ArrowRight');
+  assert.equal(await on(), names[2]);
+  await k('Enter');
+  assert.equal(await t.shown('.g-help'), false);
+  assert.equal(await t.page.locator('.g-demo h2').textContent(), names[2]);
+  await k('Escape');
+  assert.equal(await t.count('.g-pop'), 0);
+  await k('/');
+  await k('ArrowLeft'); // 맨 뒤 = 닫기
+  await k('Enter');
+  assert.equal(await t.count('.g-pop'), 0);
+  assert.deepEqual(await t.log(), []);
+  step('방향키·Tab 으로 고르고 Enter 로 연다');
+  return t;
+}
+
+/** 끝없는 굴: 다시 깨면 카드와 저장이 같다. 보상이 바닥나도 내려간다 */
+async function burrow(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('hamster-runtime:v2')).modes.rogue.run);
+  const go = async (run) => {
+    await page.goto('about:blank'); // 같은 주소로 가면 보던 화면이 되살아난다
+    await page.goto(APP);
+    await page.locator('.start').waitFor();
+    await page.evaluate((run) => localStorage.setItem('hamster-runtime:v2', JSON.stringify({ v: 2, epoch: 0, levels: {}, owned: [], look: { hat: null, skin: 'wood', room: 'den' }, settings: { sound: false, calm: true, preview: true }, met: ['ham:tiny:red'], modes: { rogue: { run, best: 0 } }, bonus: 0, used: 0, made: [], gone: [], last: null })), run);
+    await page.reload();
+    await page.locator('.start').waitFor();
+    await page.getByText('끝없는 굴', { exact: true }).click();
+  };
+  // 풀이가 위에서 곧게 떨어지고, 쓸모없는 네모 하나를 곁들여도 깨지는 1층을 찾는다
+  await page.goto(APP);
+  const plan = await page.evaluate(async () => {
+    const R = await import('/src/core/rogue2.ts');
+    const { buildFixed, srsCells } = await import('/src/core/level.ts');
+    const { landings } = await import('/src/core/reach.ts');
+    const { evaluate } = await import('/src/core/live.ts');
+    const { computeLayout } = await import('/src/game/layout.ts');
+    for (let s = 0; s < 60; s++) {
+      const run = R.newRun(`e2e-${s}`);
+      const { level, money } = R.floorLevel(run);
+      const price = R.priceOf(run);
+      if (level.solution.parts.length || money < R.layoutPrice(level.solution, price) + price('O-empty')) continue;
+      const top = (b, id, r) => {
+        const cols = new Map();
+        for (const p of landings(b, id, r)) if (!cols.has(p.x) || p.y < cols.get(p.x)) cols.set(p.x, p.y);
+        return cols;
+      };
+      const base = buildFixed(level).board;
+      for (const [x, y] of top(base, 'O-empty', 0)) {
+        const b = buildFixed(level).board;
+        const put = (m) => top(b, m.id, m.r).get(m.x) === m.y && (b.placeCells(m.id, m.r, srsCells(m.id, m.r), m.x, m.y), true);
+        const extra = { id: 'O-empty', r: 0, x, y };
+        if (![extra, ...level.solution.minos].every(put) || !evaluate(b, level).cleared) continue;
+        const l = computeLayout(innerWidth, innerHeight, level.w, level.h);
+        return { run, extra, minos: level.solution.minos, cell: l.cell, x: l.x, y: l.y, wide: level.w };
+      }
+    }
+    return null;
+  });
+  assert.ok(plan, '알맞은 층이 없다');
+  await go(plan.run);
+  await page.getByText('1층 내려가기').click();
+  await page.locator('.g-tile').first().waitFor();
+  await page.waitForTimeout(900);
+  if (await page.locator('.g-pop').count()) await page.keyboard.press('Escape');
+  const at = (x, y) => [plan.x + x * plan.cell, plan.y + y * plan.cell];
+  const ids = await page.locator('.g-tile').evaluateAll((e) => e.map((t) => t.dataset.id));
+  const drop = async (m) => {
+    await page.keyboard.press(String(ids.indexOf(m.id) + 1));
+    for (let i = 0; i < m.r; i++) await page.keyboard.press('x');
+    const cells = await page.evaluate(async (m) => (await import('/src/core/level.ts')).srsCells(m.id, m.r), m);
+    for (let i = 0; i < plan.wide; i++) await page.keyboard.press('ArrowLeft');
+    for (let i = 0; i < m.x + Math.min(...cells.map((c) => c.x)); i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(250);
+  };
+  for (const m of [plan.extra, ...plan.minos]) await drop(m);
+  const shown = async () => {
+    await page.locator('.g-card').waitFor({ timeout: 15000 });
+    await page.waitForTimeout(500);
+    return Number(await page.locator('.g-card .coins b').textContent());
+  };
+  const first = await shown();
+  assert.equal((await saved()).wallet, first);
+  // 네모를 판 밖으로 끌어내고 다시 깬다
+  await page.keyboard.press('Escape');
+  await page.mouse.move(...at(plan.extra.x + 1.5, plan.extra.y + 1));
+  await page.mouse.down();
+  await page.mouse.move(...at(-3, 2), { steps: 10 });
+  await page.waitForTimeout(80);
+  await page.mouse.up();
+  const second = await shown();
+  assert.ok(second > first, `${first} → ${second}`);
+  const run = await saved();
+  assert.equal(run.wallet, second);
+  assert.equal(run.floor, 2);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  assert.equal(Number(await page.locator('.coins b').first().textContent()), second);
+  step(`다시 깨면 카드도 저장도 ${first} → ${second}원`);
+  // 고를 보상이 없는 저장
+  await go({ ...run, floor: 31, cleared: 30, phase: 'reward', offer: [] });
+  await page.getByText('31층 내려가기').waitFor({ timeout: 3000 });
+  step('보상이 바닥나도 다음 층으로');
+  return { errors, close: () => ctx.close() };
+}
+
 (async () => {
   const server = await serve();
   let bad = 0;
   const browser = await chromium.launch();
   try {
-    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges })) {
+    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges, hold, small, help, burrow })) {
       if (only && only !== name) continue;
       console.log(name);
       try {

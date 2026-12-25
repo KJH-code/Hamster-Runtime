@@ -77,11 +77,12 @@ function unpackPart(v: unknown, w: number, h: number): LevelPart {
 function unpackLayout(v: unknown, w: number, h: number): Layout {
   const [minos, parts] = tuple(v, 2);
   return {
-    minos: list(minos, 40).map((m) => {
+    // 편집기에는 개수 제한이 없다. 상한 = 판에 들어가는 만큼
+    minos: list(minos, Math.floor((w * h) / 4)).map((m) => {
       const [id, r, x, y] = tuple(m, 4);
       return { id: oneOf(MINO_IDS, id), r: int(r, 0, 3), x: int(x, -3, w), y: int(y, -3, h) };
     }),
-    parts: list(parts, 40).map((p) => unpackPart(p, w, h)),
+    parts: list(parts, w * h).map((p) => unpackPart(p, w, h)),
   };
 }
 
@@ -112,7 +113,7 @@ export function decodeMade(code: string): Draft {
       const [red, blue] = tuple(b, 2);
       return { red: int(red, 0, MAX_QUEUE), blue: int(blue, 0, MAX_QUEUE) };
     }),
-    cats: list(cats, 6).map((c) => {
+    cats: list(cats, Math.floor(w / 2) * h).map((c) => {
       const [x, y, look] = tuple(c, 3);
       return { x: int(x, 0, w - 2), y: int(y, 0, h - 1), look: oneOf(LOOKS, look) };
     }),

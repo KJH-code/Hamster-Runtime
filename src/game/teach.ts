@@ -6,6 +6,7 @@ import { DEMOS, type Demo } from './demos';
 import { btn, canvas, el, icon, keycap, paintCanvas } from './dom';
 import { bounds, Scene, type Look, type Pieces } from './draw';
 import { Fx } from './fx';
+import type { KeyAction } from './input-key';
 import { Runner } from './runner';
 import { worldAt } from './world';
 
@@ -115,6 +116,10 @@ export interface Popup {
   /** 아무 조작이나 하면 닫히는가 */
   light: boolean;
   frame(now: number): void;
+  /** 창 안에서 쓰는 키. 썼으면 true */
+  keys?(a: KeyAction): boolean;
+  /** 키보드로 열었을 때 첫 포커스 */
+  focus?(): void;
 }
 
 export function demoPopup(key: string, pieces: Pieces, look: Look, calm: boolean): Popup | null {
@@ -160,8 +165,26 @@ export function helpPopup(topics: string[], open: (key: string) => void, close: 
     btn('g-btn g-small g-close', '닫기', close, icon('close')),
     el('div', 'g-table', ...rows),
   );
-  if (topics.length) e.append(el('div', 'g-topics', ...topics.map((k) => btn('g-topic', DEMOS[k]!.name, () => open(k), DEMOS[k]!.name))));
-  return { el: e, light: false, frame: () => undefined };
+  const again = topics.map((k) => btn('g-topic', DEMOS[k]!.name, () => open(k), DEMOS[k]!.name));
+  if (again.length) e.append(el('div', 'g-topics', ...again));
+  // 요소 버튼을 돌고 마지막이 닫기
+  const stops = [...again, e.querySelector<HTMLButtonElement>('.g-close')!];
+  const at = () => stops.indexOf(document.activeElement as HTMLButtonElement);
+  const move = (d: 1 | -1) => stops[(Math.max(0, at()) + d + stops.length) % stops.length]!.focus();
+  return {
+    el: e,
+    light: false,
+    frame: () => undefined,
+    focus: () => stops[0]!.focus({ preventScroll: true }),
+    keys: (a) => {
+      if (a.t === 'arrow') {
+        if (!a.repeat) move(a.dir === 'left' || a.dir === 'up' ? -1 : 1);
+      } else if (a.t === 'mode') move(1);
+      else if ((a.t === 'confirm' || a.t === 'drop') && at() >= 0) stops[at()]!.click();
+      else return false;
+      return true;
+    },
+  };
 }
 const hand = (s: string): HTMLElement => keycap(s, 'soft');
 

@@ -147,7 +147,10 @@ class Game implements GameHandle, PointerHost {
     document.addEventListener('visibilitychange', seen);
     const fonts = () => this.resize();
     void document.fonts?.ready.then(() => !this.dead && fonts());
+    // 글자 조각은 처음 쓰일 때 따로 온다. 글자 폭이 바뀌면 다시 잰다
+    document.fonts?.addEventListener('loadingdone', fonts);
     this.off.push(
+      () => document.fonts?.removeEventListener('loadingdone', fonts),
       () => size.disconnect(),
       () => document.removeEventListener('visibilitychange', seen),
       bindKeys(this.keys, () => this.wake('key')),
@@ -445,7 +448,8 @@ class Game implements GameHandle, PointerHost {
     }
     if (this.card) return this.cardKey(a);
     if (this.pop) {
-      const { light } = this.pop;
+      const { light, keys } = this.pop;
+      if (keys?.(a)) return;
       this.closePop();
       if (!light || a.t === 'cancel' || a.t === 'confirm' || a.t === 'drop' || a.t === 'help') return;
     }
@@ -677,6 +681,7 @@ class Game implements GameHandle, PointerHost {
     this.pop = p;
     this.keys.clear();
     this.box.append(p.el);
+    if (this.input === 'key') p.focus?.();
   }
   private closePop(): void {
     this.pop?.el.remove();
@@ -918,7 +923,7 @@ class Game implements GameHandle, PointerHost {
       this.stepCount = 0;
       if (wasRunning && !this.runner.cleared && this.session.result.hams.length > 0) this.sound.play('stop');
     }
-    if (this.partyAt === null && this.runner.cleared && !this.landing && !this.session.held) this.party(now);
+    if (this.partyAt === null && this.runner.cleared && !this.landing && this.emptyHand()) this.party(now);
     if (this.partyAt !== null && !this.card && this.cardDue && now - this.partyAt > CARD_MS) this.showCard();
   }
   private happen({ actor, e }: Passed, now: number): void {
@@ -977,6 +982,17 @@ class Game implements GameHandle, PointerHost {
 
   // ---------- 클리어 ----------
   private cardDue = false;
+  /**
+   * 클리어하는 순간 손에 든 것은 내려놓는다. 클리어해도 되면 true.
+   * 이미 깬 판을 고치려고 놓인 블록을 집은 동안만 기다린다 (집을 때마다 카드가 뜨면 고칠 수가 없다)
+   */
+  private emptyHand(): boolean {
+    if (this.best && this.isLifted()) return false;
+    this.track.release();
+    this.drag = null;
+    if (this.session.held) this.putDown(false);
+    return this.runner.cleared;
+  }
   private party(now: number): void {
     this.partyAt = now;
     this.sound.play('clear');

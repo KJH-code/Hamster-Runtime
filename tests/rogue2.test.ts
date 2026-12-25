@@ -62,6 +62,24 @@ describe('끝없는 굴', () => {
     expect(R.priceOf(st)('I-tube')).toBe(2);
   });
 
+  it('보상을 다 모은 뒤에도 계속 내려간다', () => {
+    let st = R.newRun('deep');
+    for (let i = 0; i < 40; i++) {
+      st = R.clearFloor(st, 10, 5, 3);
+      expect(st.phase, `${i + 1}층`).toBe(st.offer.length ? 'reward' : 'play');
+      if (st.phase === 'reward') st = R.pickReward(st, i % st.offer.length);
+      expect(R.parseRun(JSON.parse(JSON.stringify(st)))).toEqual(st);
+    }
+    expect(st).toMatchObject({ floor: 41, cleared: 40, phase: 'play', offer: [] });
+    const { level } = R.floorLevel(st);
+    expect(verifyLevel(level).error).toBeNull();
+  }, 30_000);
+  it('고를 것 없는 보상 단계로 저장돼 있으면 그 층부터 이어 한다', () => {
+    const st = { ...R.newRun('x'), floor: 5, phase: 'reward' as const, offer: [] };
+    expect(R.parseRun(st)).toEqual({ ...st, phase: 'play' });
+    expect(R.parseRun({ ...st, lives: 0 })).toBeNull();
+  });
+
   it('층 포기는 목숨 하나, 다 쓰면 끝', () => {
     let st = R.newRun('s');
     st = R.skipFloor(R.skipFloor(st));
