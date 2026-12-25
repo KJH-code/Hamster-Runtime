@@ -46,7 +46,10 @@ class DemoPlayer {
     this.scene.post = this.scene.bar = 0;
     this.runner = new Runner(level.h);
     const c = this.cell();
-    this.scene.place((this.width() - 4 * c) / 2, 1.1 * c, c, Math.min(2, window.devicePixelRatio || 1));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // 기기 px 에 맞춰야 칸 사이에 실금이 없다
+    const snap = (v: number) => Math.round(v * dpr) / dpr;
+    this.scene.place(snap((this.width() - 4 * c) / 2), snap(1.1 * c), c, dpr);
     // 앞 장면에서 옮긴 블록이 놓인다
     if (from >= 0 && this.demo.scenes[from]!.held) {
       const p = board.placed[board.placed.length - 1];
@@ -57,7 +60,8 @@ class DemoPlayer {
     this.doneAt = null;
   }
   private cell(): number {
-    return this.size / 7.2;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    return Math.round((this.size / 7.2) * dpr) / dpr;
   }
   private width(): number {
     return this.cell() * 5.4;
@@ -106,7 +110,7 @@ class DemoPlayer {
         const box = bounds(poseCells(held.id, held.r));
         scene.drawHeld(g, { ...f, held: { defId: held.id, r: held.r, x: a[0] + (b[0] - a[0]) * k + box.x + box.w / 2, y: a[1] + (b[1] - a[1]) * k + box.y + box.h / 2, rot: 0, lift: 1 } });
       }
-      this.fx.draw(g, () => undefined);
+      this.fx.draw(g);
     });
   }
 }

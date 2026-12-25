@@ -1,6 +1,6 @@
 /**
  * 실제 입력으로 판을 깨 본다: 키보드만 / 마우스만 / 터치만.
- *   node tests/e2e/play.cjs [key|mouse|touch|edges|hold|small|help|burrow]
+ *   node tests/e2e/play.cjs [key|mouse|touch|edges|hold|small|help|burrow|light]
  * playwright 는 저장소 의존성이 아니다. NODE_PATH 로 보이는 것을 쓴다.
  * 상태는 window.dev 로 읽기만 하고, 조작은 모두 진짜 이벤트로 보낸다.
  */
@@ -647,12 +647,51 @@ async function burrow(browser) {
   return { errors, close: () => ctx.close() };
 }
 
+/** 매 프레임 하는 일이 가벼운가. 시간은 컴퓨터마다 달라서 무엇을 그리는지를 센다 */
+async function light(browser) {
+  let last;
+  for (const [w, h, dpr] of [[1920, 1080, 1], [1536, 864, 1.25], [1280, 720, 1.5], [390, 844, 2]]) {
+    await last?.close();
+    const t = (last = await open(browser, { viewport: { width: w, height: h }, deviceScaleFactor: dpr }, '6-6-grand-machine'));
+    await t.page.keyboard.press('Escape');
+    await t.wait(1500);
+    const r = await t.page.evaluate(async () => {
+      const out = { frames: 0, sheets: 0, layers: 0, off: [] };
+      const P = CanvasRenderingContext2D.prototype;
+      const { drawImage } = P;
+      P.drawImage = function (im, ...a) {
+        if (im.width >= 1500 && !(im instanceof HTMLCanvasElement)) out.sheets++;
+        else if (im.width * im.height > 60000) {
+          const m = this.getTransform();
+          const whole = (v) => Math.abs(v - Math.round(v)) < 1e-3;
+          const [dw, dh] = a.length > 2 ? a.slice(-2) : [im.width, im.height];
+          out.layers++;
+          if (!whole(m.e + a.at(a.length > 2 ? -4 : 0) * m.a) || !whole(m.f + a.at(a.length > 2 ? -3 : 1) * m.d) || Math.abs(dw * m.a - im.width) > 0.01 || Math.abs(dh * m.d - im.height) > 0.01) out.off.push(`${im.width}x${im.height}`);
+        }
+        return drawImage.call(this, im, ...a);
+      };
+      for (; out.frames < 40; out.frames++) await new Promise(requestAnimationFrame);
+      P.drawImage = drawImage;
+      const box = document.querySelector('.g').getBoundingClientRect();
+      const big = [...document.querySelectorAll('.g > canvas')].filter((c) => { const q = c.getBoundingClientRect(); return q.width * q.height > box.width * box.height * 0.95; });
+      return { ...out, big: big.length };
+    });
+    const at = `${w}×${h}@${dpr}`;
+    assert.ok(r.layers > 0, `${at}: 층을 못 찾았다`);
+    assert.deepEqual([...new Set(r.off)], [], `${at}: 층이 기기 px 에 어긋나 매 프레임 다시 보간된다`);
+    assert.ok(r.sheets < r.frames / 2, `${at}: 원본 시트를 매 프레임 줄여 그린다 (${r.sheets}/${r.frames})`);
+    if (w > h) assert.equal(r.big, 0, `${at}: 가만히 있는데 창 전체 캔버스가 켜져 있다`);
+    step(`${at} 가만히 있을 때 층은 그대로 얹고 큰 그림은 안 건드린다`);
+  }
+  return last;
+}
+
 (async () => {
   const server = await serve();
   let bad = 0;
   const browser = await chromium.launch();
   try {
-    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges, hold, small, help, burrow })) {
+    for (const [name, f] of Object.entries({ key: keyboard, mouse, touch, edges, hold, small, help, burrow, light })) {
       if (only && only !== name) continue;
       console.log(name);
       try {

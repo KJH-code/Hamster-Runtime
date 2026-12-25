@@ -46,7 +46,17 @@ const BOX: Record<string, readonly [number, number]> = {
 /** 필요할 때만 부르는 시트의 이름표: 스킨 이름 또는 'dress'. 공용 시트는 undefined */
 const skinOf = (sheet: string) => /^(?:skin-|(?=dress))(\w+?)(?:-\d+)?\./.exec(sheet)?.[1];
 
-async function loadImage(url: string): Promise<HTMLImageElement> {
+type Sheet = HTMLImageElement | ImageBitmap;
+
+async function loadImage(url: string): Promise<Sheet> {
+  // <img> 는 처음 그릴 때(그리고 브라우저가 풀어 둔 것을 버릴 때마다) 압축을 다시 풀어 100ms 넘게 멈춘다.
+  // ImageBitmap 은 뒤에서 한 번만 풀고 그대로 남는다
+  try {
+    const res = await fetch(url);
+    if (res.ok) return await createImageBitmap(await res.blob());
+  } catch {
+    /* 못 쓰는 브라우저면 아래로 */
+  }
   const im = new Image();
   im.src = url;
   try {
@@ -64,7 +74,7 @@ export async function loadAtlas(base: string): Promise<Atlas> {
   if (!res.ok) throw new Error(`atlas.json 을 불러오지 못했다 (${res.status})`);
   const man = (await res.json()) as AtlasManifest;
   const sprites = new Map(Object.entries(man.sprites));
-  const images: (HTMLImageElement | null)[] = man.sheets.map(() => null);
+  const images: (Sheet | null)[] = man.sheets.map(() => null);
   const pending = new Map<number, Promise<void>>();
   const warned = new Set<string>();
   const urls = new Map<string, Promise<string>>();

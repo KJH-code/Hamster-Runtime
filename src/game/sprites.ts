@@ -39,8 +39,18 @@ const KIND_SIZE: Record<HamKind, number> = { tiny: 0.8, normal: 1, big: 1.18, br
 const BIG_POSE: Record<string, HamPose> = { cheer: 'happy0', think: 'peek', wow: 'happy1', sleep: 'sleep' };
 const BLOCK_TONE: Record<string, string> = { I: '#7fb3c4', O: '#d6bd7c', T: '#bfaedb', S: '#9cc3a0', Z: '#d59a92', L: '#d3a077', J: '#93aad0' };
 
+/** 줄여 둔 그림을 이만큼(px) 넘게 쌓지 않는다 */
+const READY_MAX = 12e6;
+
 export class Sprites {
   readonly atlas: SizedAtlas | null;
+  /**
+   * 매 프레임 그릴 때의 한 칸 크기(기기 px)와 배율. Scene 이 켠다.
+   * 켜져 있으면 2048px 시트를 매번 줄이지 않고, 그 크기로 한 번 줄여 둔 그림을 쓴다
+   */
+  live: { cell: number; dpr: number } | null = null;
+  private readonly ready = new Map<string, HTMLCanvasElement>();
+  private readyPx = 0;
   constructor(atlas: Atlas | null) {
     this.atlas = atlas;
   }
@@ -52,14 +62,53 @@ export class Sprites {
   }
   /** 앵커가 (x, y) 에 오게 */
   draw(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, c: number): void {
-    if (this.has(name)) this.atlas!.draw(ctx, name, x, y, c / CELL_PX);
-    else {
+    if (this.has(name)) {
+      if (!this.live || !this.drawReady(ctx, name, x, y, c)) this.atlas!.draw(ctx, name, x, y, c / CELL_PX);
+    } else {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(c, c);
       stand(ctx, name);
       ctx.restore();
     }
+  }
+  /** 한 번 그려 둘 그림(층·블록)을 만들 때: 원본 시트에서 좋은 화질로 */
+  still(paint: () => void): void {
+    const { live } = this;
+    this.live = null;
+    paint();
+    this.live = live;
+  }
+  private drawReady(ctx: CanvasRenderingContext2D, name: string, x: number, y: number, c: number): boolean {
+    const q = this.size(name);
+    if (!q || c <= 0) return false;
+    // 줄여 둔 크기의 1/2 ~ 1 배로만 쓰이게 반씩 작은 것을 따로 둔다
+    const want = c * this.live!.dpr;
+    let cell = this.live!.cell;
+    while (cell > want * 2 && cell > 8) cell /= 2;
+    const key = `${name}|${cell}`;
+    const k = cell / CELL_PX;
+    // 앵커가 정수 px 에 놓이게 둔다. 칸에 맞춰 그리면 다시 보간되지 않아 흐려지지 않는다
+    const ax = Math.ceil(q.ox * k) + 1;
+    const ay = Math.ceil(q.oy * k) + 1;
+    let cv = this.ready.get(key);
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.width = Math.max(1, ax + Math.ceil((q.w - q.ox) * k) + 1);
+      cv.height = Math.max(1, ay + Math.ceil((q.h - q.oy) * k) + 1);
+      if (this.readyPx + cv.width * cv.height > READY_MAX) {
+        this.ready.clear();
+        this.readyPx = 0;
+      }
+      const g = cv.getContext('2d')!;
+      g.imageSmoothingQuality = 'high';
+      this.atlas!.draw(g, name, ax, ay, k);
+      this.ready.set(key, cv);
+      this.readyPx += cv.width * cv.height;
+    }
+    const u = c / cell;
+    ctx.drawImage(cv, x - ax * u, y - ay * u, cv.width * u, cv.height * u);
+    return true;
   }
   /** 정보판의 큰 햄스터를 s×s 상자에 */
   big(ctx: CanvasRenderingContext2D, mood: 'cheer' | 'think' | 'wow' | 'sleep', s: number, hat: HatId | null = null): void {

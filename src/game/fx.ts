@@ -95,6 +95,10 @@ export class Fx {
   get busy(): boolean {
     return this.bits.length > 0 || this.flights.length > 0 || this.shakeLeft > 0;
   }
+  /** 판 밖까지 가는 것이 있는가 */
+  get aloft(): boolean {
+    return this.flights.length > 0 || this.bits.some((b) => b.kind === 'paper');
+  }
   clearFlights(): void {
     this.flights = [];
   }
@@ -125,9 +129,23 @@ export class Fx {
     return { x: s ? this.r(-s, s) * 0.5 : 0, y: s ? this.r(-s, s) : 0 };
   }
 
-  draw(ctx: CanvasRenderingContext2D, seed: (x: number, y: number, size: number, rot: number) => void): void {
+  /** 판 위의 먼지·톱밥·하트 */
+  draw(ctx: CanvasRenderingContext2D): void {
+    this.drawBits(ctx, (b) => b.kind !== 'paper');
+  }
+  /** 판 밖까지 가는 색종이와 씨앗 */
+  drawSky(ctx: CanvasRenderingContext2D, seed: (x: number, y: number, size: number, rot: number) => void): void {
+    this.drawBits(ctx, (b) => b.kind === 'paper');
+    for (const f of this.flights) {
+      const k = f.age / f.life;
+      const e = k * k * (3 - 2 * k);
+      const lift = Math.sin(k * Math.PI) * -Math.min(110, Math.abs(f.tx - f.x) * 0.25 + 30);
+      seed(f.x + (f.tx - f.x) * e, f.y + (f.ty - f.y) * e + lift, f.size * (1 + Math.sin(k * Math.PI) * 0.5), k * 6);
+    }
+  }
+  private drawBits(ctx: CanvasRenderingContext2D, which: (b: Bit) => boolean): void {
     for (const b of this.bits) {
-      if (b.wait > 0) continue;
+      if (b.wait > 0 || !which(b)) continue;
       const k = b.age / b.life;
       ctx.save();
       ctx.translate(b.x, b.y);
@@ -185,12 +203,6 @@ export class Fx {
         }
       }
       ctx.restore();
-    }
-    for (const f of this.flights) {
-      const k = f.age / f.life;
-      const e = k * k * (3 - 2 * k);
-      const lift = Math.sin(k * Math.PI) * -Math.min(110, Math.abs(f.tx - f.x) * 0.25 + 30);
-      seed(f.x + (f.tx - f.x) * e, f.y + (f.ty - f.y) * e + lift, f.size * (1 + Math.sin(k * Math.PI) * 0.5), k * 6);
     }
   }
 }

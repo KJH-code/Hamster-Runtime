@@ -31,29 +31,30 @@ export const HOUSE_ROWS = 2;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-export function computeLayout(W: number, H: number, w: number, h: number): GameLayout {
-  return W < H ? tall(W, H, w, h) : wide(W, H, w, h);
+/** dpr = 화면 배율. 칸과 판 자리를 기기 px 에 맞춘다 */
+export function computeLayout(W: number, H: number, w: number, h: number, dpr = 1): GameLayout {
+  return W < H ? tall(W, H, w, h, dpr) : wide(W, H, w, h, dpr);
 }
 
-function place(area: Rect, w: number, h: number, post: number, bar: number, mode: GameLayout['mode']) {
+function place(area: Rect, w: number, h: number, post: number, bar: number, mode: GameLayout['mode'], dpr: number) {
   const cols = w + post * 2;
   const rows = HOPPER_ROWS + h + HOUSE_ROWS + bar;
-  // 정수 px 여야 칸 사이에 실금이 안 보인다
-  const cell = Math.max(4, Math.floor(Math.min(area.w / cols, area.h / rows)));
+  // 기기 px 로 정수여야 칸 사이에 실금이 안 보인다 (윈도우 배율 125% 처럼 dpr 이 정수가 아닐 때도)
+  const cell = Math.max(4, Math.floor(Math.min(area.w / cols, area.h / rows) * dpr) / dpr);
   const fw = cols * cell;
   const fh = rows * cell;
-  const x = Math.round(area.x + (area.w - fw) / 2 + post * cell);
-  const y = Math.round(area.y + (area.h - fh) / 2 + HOPPER_ROWS * cell);
+  const x = Math.round((area.x + (area.w - fw) / 2 + post * cell) * dpr) / dpr;
+  const y = Math.round((area.y + (area.h - fh) / 2 + HOPPER_ROWS * cell) * dpr) / dpr;
   return { mode, cell, post, bar, x, y, frame: { x: x - post * cell, y: y - HOPPER_ROWS * cell, w: fw, h: fh } };
 }
 
-function wide(W: number, H: number, w: number, h: number): GameLayout {
+function wide(W: number, H: number, w: number, h: number, dpr: number): GameLayout {
   const pad = clamp(H * 0.014, 4, 14);
   const gap = clamp(W * 0.014, 6, 22);
   const sideMin = clamp(W * 0.21, 130, 300);
   const post = H < 500 ? 0.4 : 0.6;
   const area = { x: sideMin + gap * 2, y: pad, w: W - (sideMin + gap * 2) * 2, h: H - pad * 2 };
-  const b = place(area, w, h, post, H < 500 ? 0.35 : 0.6, 'wide');
+  const b = place(area, w, h, post, H < 500 ? 0.35 : 0.6, 'wide', dpr);
   const side = Math.min(b.frame.x - gap * 2, 430);
   const top = Math.max(pad, Math.min(b.frame.y + b.cell * 0.3, H * 0.05));
   const height = H - top * 2;
@@ -64,7 +65,7 @@ function wide(W: number, H: number, w: number, h: number): GameLayout {
   };
 }
 
-function tall(W: number, H: number, w: number, h: number): GameLayout {
+function tall(W: number, H: number, w: number, h: number, dpr: number): GameLayout {
   const pad = 6;
   const infoH = 84;
   const min = H < 700 ? 134 : 156;
@@ -72,12 +73,12 @@ function tall(W: number, H: number, w: number, h: number): GameLayout {
   const bar = 0.28;
   const area = (trayH: number): Rect => ({ x: pad, y: infoH + 2, w: W - pad * 2, h: H - infoH - trayH - 8 });
   let trayH = min;
-  let b = place(area(trayH), w, h, post, bar, 'tall');
+  let b = place(area(trayH), w, h, post, bar, 'tall', dpr);
   // 폭이 모자라 판 위아래가 남으면 트레이를 키운다
   const spare = area(trayH).h - b.frame.h;
   if (spare > 0) {
     trayH = Math.min(250, trayH + spare * 0.6);
-    b = place(area(trayH), w, h, post, bar, 'tall');
+    b = place(area(trayH), w, h, post, bar, 'tall', dpr);
   }
   return {
     ...b,

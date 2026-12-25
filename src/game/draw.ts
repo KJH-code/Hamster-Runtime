@@ -105,6 +105,9 @@ function newCanvas(w: number, h: number): { cv: HTMLCanvasElement; ctx: Ctx } {
   return { cv, ctx };
 }
 
+/** 왼쪽, 위, 오른쪽, 아래 (CSS px) */
+type Box = readonly [number, number, number, number];
+
 const PAD = 0.35;
 /** 블록 그림 (몸체 + 튜브). 겹친 반투명이 진해지지 않게 한 장으로 만들어 둔다 */
 export class Pieces {
@@ -143,7 +146,7 @@ export class Pieces {
       if (this.cache.size > 160) this.cache.clear();
       const n = newCanvas((b.w + pad * 2) * px, (b.h + pad * 2) * px);
       cv = n.cv;
-      this.paint(n.ctx, defId, r, (pad - b.x) * px, (pad - b.y) * px, px);
+      this.sprites.still(() => this.paint(n.ctx, defId, r, (pad - b.x) * px, (pad - b.y) * px, px));
       this.cache.set(key, cv);
     }
     ctx.save();
@@ -401,6 +404,20 @@ export class Scene {
 
   // ---------- 그리기 ----------
   draw(ctx: Ctx, f: Frame): void {
+    this.live(ctx, () => this.paint(ctx, f));
+  }
+  /** 매 프레임 그리는 일은 이 안에서: 미리 줄여 둔 그림을 가볍게 얹는다 */
+  live(ctx: Ctx, paint: () => void): void {
+    ctx.imageSmoothingQuality = 'low';
+    this.sprites.live = { cell: this.c * this.dpr, dpr: this.dpr };
+    paint();
+    this.sprites.live = null;
+  }
+  private paint(ctx: Ctx, f: Frame): void {
+    const { c, x, y, post } = this;
+    const right = this.px(this.board.w);
+    const floor = this.py(this.board.h);
+    const board: Box = [x - c * 0.6, y - c * 1.2, right + c * 0.6, floor + c * 0.6];
     const dt = Math.min(0.1, Math.max(0, (f.now - this.lastNow) / 1000));
     this.lastNow = f.now;
     for (const [uid, a] of this.anims) if (f.now - a.t0 > ANIM_MS[a.kind]) this.anims.delete(uid);
@@ -412,10 +429,10 @@ export class Scene {
     const lively = [...this.anims.keys()].join();
     const blockKey = `${linkKey}|${lively}`;
 
-    this.layer(ctx, 'base', 'base', (g) => this.paintBase(g));
+    this.layer(ctx, 'base', 'base', [x - 2, y - c * 1.2, right + 2, floor + c * 2.05], (g) => this.paintBase(g));
     this.paintSight(ctx, f);
     this.paintSeeds(ctx, f);
-    this.layer(ctx, 'blocks', blockKey, (g) => {
+    this.layer(ctx, 'blocks', blockKey, board, (g) => {
       this.paintShadows(g);
       for (const p of this.board.placed) if (!this.anims.has(p.uid)) this.paintBody(g, p);
     });
@@ -425,7 +442,7 @@ export class Scene {
       if (p.type === 'switch' && i !== f.hidePart) this.paintElbow(ctx, i, p, x, y, f, dt, false);
     });
     for (const a of f.actors) if (!this.isHome(a) && this.inside(a)) this.paintHam(ctx, a, f, dt);
-    this.layer(ctx, 'glass', blockKey, (g) => {
+    this.layer(ctx, 'glass', blockKey, board, (g) => {
       for (const p of this.board.placed) if (!this.anims.has(p.uid)) this.paintGlass(g, p);
       this.paintJoints(g);
     });
@@ -434,31 +451,46 @@ export class Scene {
     this.paintCats(ctx, f, dt);
     this.paintHoppers(ctx, f);
     for (const a of f.actors) if (!this.isHome(a) && !this.inside(a)) this.paintHam(ctx, a, f, dt);
-    this.layer(ctx, 'house', 'house', (g) => this.paintHouses(g));
+    // 기둥 둘과 아래쪽만. 판 위의 빈 곳까지 얹지 않는다
+    const side = (post + 0.1) * c;
+    const low = floor - c * 0.5;
+    const paint = (g: Ctx) => this.paintHouses(g);
+    this.layer(ctx, 'house', 'house', [x - side, low, right + side, floor + (2 + this.bar + 0.2) * c], paint);
+    if (this.frame) {
+      this.layer(ctx, 'postL', 'post', [x - side, y - c * 1.2, x + 2, low], paint);
+      this.layer(ctx, 'postR', 'post', [right - 2, y - c * 1.2, right + side, low], paint);
+    }
     this.paintRoofs(ctx, f.now);
     this.paintHome(ctx, f);
     this.paintAids(ctx, f);
     this.paintBubble(ctx, f);
   }
 
-  private layer(ctx: Ctx, name: string, key: string, paint: (g: Ctx) => void): void {
-    const { c, dpr } = this;
-    const left = this.x - (this.post + 0.1) * c;
-    const top = this.y - 1.2 * c;
-    const w = (this.board.w + this.post * 2 + 0.2) * c;
-    const h = (this.board.h + 1.2 + 2 + this.bar + 0.2) * c;
+  /**
+   * 안 변하는 층. 기기 px 에 딱 맞춰 얹는다. 반 px 만 어긋나도 브라우저가 층 전체를
+   * 매 프레임 다시 보간해서, 큰 화면에서는 그것만으로 수십~수백 ms 가 든다
+   */
+  private layer(ctx: Ctx, name: string, key: string, [x0, y0, x1, y1]: Box, paint: (g: Ctx) => void): void {
+    const { dpr } = this;
+    const left = Math.floor(x0 * dpr);
+    const top = Math.floor(y0 * dpr);
     let hit = this.layers.get(name);
     if (!hit || hit.key !== key) {
-      const cv = hit?.cv ?? newCanvas(w * dpr, h * dpr).cv;
+      const cv = hit?.cv ?? newCanvas(x1 * dpr - left, y1 * dpr - top).cv;
       const g = cv.getContext('2d')!;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, cv.width, cv.height);
-      g.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
-      paint(g);
+      g.setTransform(dpr, 0, 0, dpr, -left, -top);
+      this.sprites.still(() => paint(g));
       hit = { key, cv };
       this.layers.set(name, hit);
     }
-    ctx.drawImage(hit.cv, left, top, hit.cv.width / dpr, hit.cv.height / dpr);
+    const m = ctx.getTransform();
+    ctx.setTransform(1, 0, 0, 1, Math.round(m.e) + left, Math.round(m.f) + top);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(hit.cv, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.setTransform(m);
   }
 
   private eachPart(f: (i: number, p: Part, x: number, y: number) => void): void {
@@ -963,6 +995,9 @@ export class Scene {
 
   /** 손에 든 것. 모든 것 위에 (HUD 위에도) */
   drawHeld(ctx: Ctx, f: Frame): void {
+    this.live(ctx, () => this.paintHeld(ctx, f));
+  }
+  private paintHeld(ctx: Ctx, f: Frame): void {
     const h = f.held;
     if (h) this.pieces.draw(ctx, h.defId, h.r, this.px(h.x), this.py(h.y), this.c, this.dpr, { rot: h.rot, shadow: 0.5 + h.lift * 0.7, sx: 1 + h.lift * 0.05, sy: 1 + h.lift * 0.05 });
     const p = f.partHeld;

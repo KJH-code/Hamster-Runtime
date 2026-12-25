@@ -23,6 +23,17 @@ describe('화면 배치', () => {
         expect(l.y + (h + HOUSE_ROWS) * l.cell).toBeLessThanOrEqual(l.frame.y + l.frame.h + 0.01);
         expect(Number.isInteger(l.cell) && Number.isInteger(l.x) && Number.isInteger(l.y)).toBe(true);
       });
+  for (const dpr of [1.1, 1.25, 1.5, 1.75])
+    it(`배율 ${dpr} 에서도 칸과 판 자리가 기기 px 로 정수다`, () => {
+      for (const [W, H] of SCREENS)
+        for (const [w, h] of BOARDS) {
+          const l = computeLayout(W, H, w, h, dpr);
+          for (const v of [l.cell, l.x, l.y]) expect(v * dpr).toBeCloseTo(Math.round(v * dpr), 6);
+          expect(l.frame.x + l.frame.w).toBeLessThanOrEqual(W + 0.01);
+          expect(l.frame.y + l.frame.h).toBeLessThanOrEqual(H + 0.01);
+          expect(overlap(l.frame, l.info) || overlap(l.frame, l.tray)).toBe(false);
+        }
+    });
   it('가로는 정보판 | 판 | 트레이, 세로는 위에서부터 정보줄, 판, 트레이', () => {
     const a = computeLayout(1440, 810, 8, 10);
     expect(a.mode).toBe('wide');

@@ -17,7 +17,9 @@
 .g-room-kitchen { background-color: #76626b; }
 .g h1, .g h2, .g p, .g small, .g b { margin: 0; font-weight: 400; }
 .g canvas { display: block; }
-.g-cv { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.g-cv { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; }
+.g canvas.g-cv[hidden] { display: none; }
+.g-held { will-change: transform; }
 .g.can-grab { cursor: grab; }
 .g button { touch-action: manipulation; }
 

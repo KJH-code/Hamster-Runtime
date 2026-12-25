@@ -17,7 +17,7 @@ import { nextHint, type Hint } from './hint';
 import { Hud, type HudAct } from './hud';
 import { bindKeys, KeyInput, type Dir4, type KeyAction } from './input-key';
 import { bindPointer, PointerTrack, type PointerHost, type Press } from './input-pointer';
-import { computeLayout, type GameLayout } from './layout';
+import { computeLayout, HOUSE_ROWS, type GameLayout } from './layout';
 import { Runner, type Passed } from './runner';
 import { Sound } from './sound';
 import { loadSprites, toneOf, type Sprites } from './sprites';
@@ -31,6 +31,8 @@ const LAND_MS = 60;
 const CARD_MS = 640;
 /** 터치로 끌 때 손가락 위로 띄우는 높이 (칸) */
 const TOUCH_LIFT = 1.5;
+/** 손에 든 것의 캔버스 한 변 (칸). 네 칸짜리 막대가 돌고 그림자가 져도 들어간다 */
+const HAND = 6.4;
 
 type Drag =
   | { what: 'mino'; dx: number; dy: number; over: boolean; x: number; y: number }
@@ -45,8 +47,18 @@ class Game implements GameHandle, PointerHost {
   private readonly host: GameHost;
   private readonly settings: GameSettings;
   private readonly box: HTMLElement;
+  // 매 프레임 바뀌는 캔버스가 크면 브라우저가 그 넓이를 매번 다시 합성한다. 그래서 셋으로 나눈다
+  /** 판과 틀 */
   private readonly cv = canvas('g-cv');
   private readonly ctx = this.cv.getContext('2d')!;
+  /** 손에 든 것. 블록만 한 캔버스를 통째로 옮긴다 */
+  private readonly handCv = canvas('g-cv g-held');
+  private readonly handCtx = this.handCv.getContext('2d')!;
+  /** 창 전체. 색종이와 날아가는 씨앗이 있을 때만 켠다 */
+  private readonly skyCv = canvas('g-cv');
+  private readonly skyCtx = this.skyCv.getContext('2d')!;
+  /** cv 의 왼쪽 위 (CSS px) */
+  private at = { x: 0, y: 0 };
   private readonly hud: Hud;
   private readonly fx = new Fx();
   private readonly sound: Sound;
@@ -87,6 +99,9 @@ class Game implements GameHandle, PointerHost {
   private elapsed = 0;
   private stepCount = 0;
   private woke = 0;
+  /** 마지막으로 무언가 움직인 때, 마지막으로 그린 때 */
+  private stirred = 0;
+  private drawn = 0;
 
   private partyAt: number | null = null;
   private card: Card | null = null;
@@ -114,7 +129,7 @@ class Game implements GameHandle, PointerHost {
     this.guide = level.intro === 'drop' && level.solution ? new Guide() : null;
     this.note.hidden = true;
 
-    this.box = el('div', `g g-room-${host.look.room}`, this.hud.info, this.hud.tray, this.cv, this.note, this.guide?.el);
+    this.box = el('div', `g g-room-${host.look.room}`, this.hud.info, this.hud.tray, this.cv, this.skyCv, this.handCv, this.note, this.guide?.el);
     this.box.style.setProperty('--room', `url("${new URL(artUrl(roomUrl(host.look.room)), document.baseURI).href}")`);
     this.box.dataset.input = this.input;
     root.replaceChildren(this.box);
@@ -175,7 +190,7 @@ class Game implements GameHandle, PointerHost {
 
   private wake(input: 'key' | 'pointer'): void {
     this.sound.wake();
-    this.woke = performance.now();
+    this.woke = this.stirred = performance.now();
     if (this.input === input) return;
     this.input = input;
     this.box.dataset.input = input;
@@ -186,17 +201,39 @@ class Game implements GameHandle, PointerHost {
     const w = this.box.clientWidth || window.innerWidth;
     const h = this.box.clientHeight || window.innerHeight;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    this.lay = computeLayout(w, h, this.level.w, this.level.h);
+    this.lay = computeLayout(w, h, this.level.w, this.level.h, dpr);
     this.box.classList.toggle('tall', this.lay.mode === 'tall');
-    this.cv.width = Math.round(w * dpr);
-    this.cv.height = Math.round(h * dpr);
-    this.cv.style.width = `${w}px`;
-    this.cv.style.height = `${h}px`;
+    const fit = (cv: HTMLCanvasElement, cw: number, ch: number) => {
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch * dpr);
+      cv.style.width = `${cv.width / dpr}px`;
+      cv.style.height = `${cv.height / dpr}px`;
+    };
+    const { x, y, cell: c, post, bar } = this.lay;
+    // 기기 px 에 맞춰야 흐려지지 않는다
+    const snap = (v: number) => Math.floor(v * dpr) / dpr;
+    // 위로는 말풍선까지, 옆으로는 기둥까지
+    const left = snap(Math.max(0, x - (post + 0.12) * c));
+    const top = snap(Math.max(0, y - 1.2 * c - 1.2 * Math.max(c * 1.05, 34)));
+    this.at = { x: left, y: top };
+    fit(this.cv, Math.min(w, x + (this.level.w + post + 0.12) * c) - left, Math.min(h, y + (this.level.h + HOUSE_ROWS + bar + 0.2) * c) - top);
+    this.cv.style.left = `${left}px`;
+    this.cv.style.top = `${top}px`;
+    fit(this.handCv, c * HAND, c * HAND);
+    fit(this.skyCv, w, h);
+    this.stirred = performance.now();
     this.scene.top = this.lay.mode === 'tall' ? this.lay.info.h : 0;
     this.scene.post = this.lay.post;
     this.scene.bar = this.lay.bar;
     this.scene.place(this.lay.x, this.lay.y, this.lay.cell, dpr);
     this.hud.place(this.lay);
+  }
+  /** 움직이는 것이 있으면 매 프레임, 햄스터가 숨만 쉬면 초당 30번쯤만 그린다 */
+  private restful(now: number): boolean {
+    const busy =
+      !this.runner.settled || this.held !== null || this.drag !== null || this.landing !== null || this.partyAt !== null || this.pop !== null || this.guide !== null || this.resetK > 0 || this.fx.busy;
+    if (busy) this.stirred = now;
+    return now - this.stirred > 900 && now - this.drawn < 28;
   }
 
   // ================= 판이 바뀔 때 =================
@@ -206,6 +243,7 @@ class Game implements GameHandle, PointerHost {
   /** 바뀐 판을 화면에 알린다. before = 바뀌기 전의 블록들, quiet = 손으로 들어 올린 것이라 먼지를 내지 않는 블록 */
   private changed(before: Set<number>, quiet: number | null = null, land?: { uid: number; from: number }): void {
     const now = performance.now();
+    this.stirred = now;
     this.liftCache = null;
     this.spotCache = null;
     this.hint = null;
@@ -887,6 +925,7 @@ class Game implements GameHandle, PointerHost {
   }
   hover(x: number, y: number): void {
     const uid = this.uidAt(x, y);
+    this.stirred = performance.now();
     this.hoverUid = uid && this.liftable().includes(uid) && !this.card ? uid : null;
     this.box.classList.toggle('can-grab', this.hoverUid !== null);
   }
@@ -907,7 +946,10 @@ class Game implements GameHandle, PointerHost {
     if (this.partyAt === null) this.elapsed += dt;
     this.advance(dt, now);
     this.moveHand(dt);
-    this.render(now, dt);
+    if (!this.restful(now)) {
+      this.drawn = now;
+      this.render(now, dt);
+    }
     this.pop?.frame(now);
     this.cost.push(performance.now() - t0);
     if (this.cost.length > 600) this.cost.splice(0, 300);
@@ -1082,7 +1124,7 @@ class Game implements GameHandle, PointerHost {
 
   // ---------- 그리기 ----------
   private render(now: number, dt: number): void {
-    const { ctx, scene, session } = this;
+    const { ctx, scene, session, at } = this;
     const { dpr } = scene;
     const off = this.fx.tick(dt);
     const d = this.drag;
@@ -1135,16 +1177,40 @@ class Game implements GameHandle, PointerHost {
       hidePart: d?.what === 'part' && d.from ? session.board.idx(d.from.x, d.from.y) : null,
       eaten: this.host.eaten,
     };
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, this.cv.width / dpr, this.cv.height / dpr);
-    ctx.translate(off.x, off.y);
-    ctx.imageSmoothingQuality = 'high';
+    const from = (dx: number, dy: number) => ctx.setTransform(dpr, 0, 0, dpr, Math.round((dx - at.x) * dpr), Math.round((dy - at.y) * dpr));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.cv.width, this.cv.height);
+    from(off.x, off.y);
     scene.draw(ctx, f);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.fx.draw(ctx, (x, y, size, rot) => scene.sprites.mid(ctx, 'seed', x, y, size, { rot }));
-    scene.drawHeld(ctx, f);
+    from(0, 0);
+    this.fx.draw(ctx);
+    this.paintSky(dpr);
+    this.paintHand(f, dpr);
     this.guide?.frame(cue, now);
     this.syncHud(now);
+  }
+  private paintSky(dpr: number): void {
+    const { skyCv, skyCtx: g, scene } = this;
+    skyCv.hidden = !this.fx.aloft;
+    if (skyCv.hidden) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, skyCv.width, skyCv.height);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scene.live(g, () => this.fx.drawSky(g, (x, y, size, rot) => scene.sprites.mid(g, 'seed', x, y, size, { rot })));
+  }
+  private paintHand(f: Frame, dpr: number): void {
+    const { handCv, handCtx: g, scene } = this;
+    const h = f.held ?? f.partHeld;
+    handCv.hidden = !h;
+    if (!h) return;
+    const px = (v: number) => Math.round(v * dpr);
+    const x = px(scene.px(h.x)) - handCv.width / 2;
+    const y = px(scene.py(h.y)) - handCv.height / 2;
+    handCv.style.transform = `translate(${Math.round(x) / dpr}px, ${Math.round(y) / dpr}px)`;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, handCv.width, handCv.height);
+    g.setTransform(dpr, 0, 0, dpr, -Math.round(x), -Math.round(y));
+    scene.drawHeld(g, f);
   }
   private hintPartView(p: { x: number; y: number; type: PartType; dir?: string }): PartView {
     const dir = p.dir === 'ccw' || p.dir === 'left' ? -1 : 1;
